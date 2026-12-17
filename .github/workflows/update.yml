@@ -1,0 +1,47 @@
+name: Update dashboard
+on:
+  schedule:
+    - cron: '30 3-13 * * 1-6'   # every hour, 09:00-19:00 IST, Monday to Saturday
+  workflow_dispatch: {}          # "Run workflow" button for a manual refresh
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Fetch from Kobo and build the locked page
+        env:
+          KOBO_TOKEN: ${{ secrets.KOBO_TOKEN }}
+          DASH_PASSPHRASE: ${{ secrets.DASH_PASSPHRASE }}
+          DL_KEYS: ${{ secrets.DL_KEYS }}
+          ARCHIVE_KEY: ${{ secrets.ARCHIVE_KEY }}
+          KOBO_SERVER: ${{ vars.KOBO_SERVER }}
+          DAL_ASSET_UID: ${{ vars.DAL_ASSET_UID }}
+          UPDATE_ASSET_UID: ${{ vars.UPDATE_ASSET_UID }}
+          UPDATE_FORM_URL: ${{ vars.UPDATE_FORM_URL }}
+          EXPORT_NAME: ${{ vars.EXPORT_NAME }}
+        run: python scripts/build.py
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
