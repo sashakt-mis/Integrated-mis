@@ -1,0 +1,41 @@
+{
+ "category": {
+  "Workforce Capacity": "Capacity building / Training",
+  "HPSR Support": "HPSR / HPSLE Support"
+ },
+ "status": {
+  "Letter Issued": "Letter / order issued by government",
+  "Report Submitted": "Report / letter submitted by Sashakt"
+ },
+ "subactivity": {
+  "Case study / advocacy documentation from DTF decisions": "Case study / success story / advocacy documentation",
+  "Cross-department coordination (Education/WCD/Tribal)": "Cross-department coordination (Education / WCD / Tribal / My Yuva Bharat-NYK)",
+  "Joint activity with allied implementing partners (e.g., GAVB, PSL Education)": "Joint activity with allied implementing partners (e.g. GAVB, PSL Education, WDF)",
+  "Knowledge management (SOPs, templates, MoM archive)": "Knowledge management (templates, MoM archive)",
+  "Master trainer orientation": "ToT / master trainer training",
+  "Meeting with CS /ACMO/ DPM / DRCHO/DAM": "Meeting with CS / ACMO / DPM / DRCHO / DAM / DDM",
+  "Monthly internal review & progress report consolidation (against SLO/RF targets)": "Monthly / quarterly internal review & progress report (incl. review PPT, field visit report)",
+  "Other partner coordination (UNICEF/WHO/CINI/C3/Echo India etc.)": "Other partner coordination (UNICEF / WHO / CINI / C3 / TSF / Echo India etc.)",
+  "Participation in NHM-led state event (launch/campaign/review), representing Piramal": "Participation in NHM-led state event (launch / campaign / review), representing Piramal Foundation",
+  "Report submision- state level": "Report submission - state level",
+  "Signage/Branding": "AFHC signage / branding",
+  "Weekly cadence call - sharing weekly plans and accomplishments": "Internal/virtual meeting (team coordination, role clarity, issue resolution)"
+ },
+ "officer": {
+  "Nausad Akhtar (State Lead)": "Nausad Akhtar",
+  "Pranaw Kumar (SPM)": "Pranaw Kumar",
+  "Parikshit Munda (M&E)": "Parikshit Munda",
+  "Mahadev Tudu": "Mahadev Mukhi"
+ },
+ "internal_subactivities": [
+  "Internal/virtual meeting (team coordination, role clarity, issue resolution)",
+  "Monthly / quarterly internal review & progress report (incl. review PPT, field visit report)",
+  "Knowledge management (templates, MoM archive)",
+  "Time logged on other Piramal project support (non-Sashakt)",
+  "Ekjut coordination"
+ ],
+ "block": {
+  "East Singhbhum|Jugsalai cum Golmuri": "Golmuri cum Jugsalai",
+  "East Singhbhum|Sadar East Singhbhum": "District-level activity"
+ }
+}

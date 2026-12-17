@@ -1,0 +1,548 @@
+{
+"blocks": {
+"Gumla|Basia": {
+"xy": [
+84.826,
+22.8706
+],
+"src": "hq"
+},
+"Gumla|Bharno": {
+"xy": [
+84.8889,
+23.2228
+],
+"src": "hq"
+},
+"Gumla|Bishunpur": {
+"xy": [
+84.3851,
+23.3766
+],
+"src": "hq"
+},
+"Gumla|Chainpur": {
+"xy": [
+84.2386,
+23.1324
+],
+"src": "hq"
+},
+"Gumla|Gumla Sadar": {
+"xy": [
+84.5446,
+23.0403
+],
+"src": "hq"
+},
+"Gumla|Dumari": {
+"xy": [
+84.1217,
+23.1663
+],
+"src": "hq"
+},
+"Gumla|Ghaghra": {
+"xy": [
+84.5537,
+23.2668
+],
+"src": "hq"
+},
+"Gumla|Kamdara": {
+"xy": [
+84.9132,
+22.9087
+],
+"src": "hq"
+},
+"Gumla|Palkot": {
+"xy": [
+84.6483,
+22.8712
+],
+"src": "hq"
+},
+"Gumla|Raidih": {
+"xy": [
+84.4202,
+22.9314
+],
+"src": "hq"
+},
+"Gumla|Sisai": {
+"xy": [
+84.7583,
+23.1784
+],
+"src": "hq"
+},
+"Pakur|Pakur Sadar": {
+"xy": [
+87.8447,
+24.6402
+],
+"src": "hq"
+},
+"Pakur|Maheshpur": {
+"xy": [
+87.7673,
+24.4791
+],
+"src": "hq"
+},
+"Pakur|Hiranpur": {
+"xy": [
+87.7057,
+24.7077
+],
+"src": "hq"
+},
+"Pakur|Littipara": {
+"xy": [
+87.6162,
+24.6918
+],
+"src": "hq"
+},
+"Pakur|Pakuriya": {
+"xy": [
+87.6527,
+24.3332
+],
+"src": "hq"
+},
+"Pakur|Amrapara": {
+"xy": [
+87.5721,
+24.5169
+],
+"src": "hq"
+},
+"West Singhbhum|Jagannathpur": {
+"xy": [
+85.6395,
+22.2233
+],
+"src": "hq"
+},
+"West Singhbhum|CKP": {
+"xy": [
+85.6393,
+22.6778
+],
+"src": "hq"
+},
+"West Singhbhum|Khuntpani": {
+"xy": [
+85.7205,
+22.6247
+],
+"src": "hq"
+},
+"West Singhbhum|Tantnagar": {
+"xy": [
+85.9464,
+22.4524
+],
+"src": "hq"
+},
+"West Singhbhum|Sadar Chaibasa": {
+"xy": [
+85.8035,
+22.5525
+],
+"src": "hq"
+},
+"West Singhbhum|Jhunkpani": {
+"xy": [
+85.7464,
+22.4224
+],
+"src": "hq"
+},
+"West Singhbhum|Goelkera": {
+"xy": [
+85.3699,
+22.5086
+],
+"src": "hq"
+},
+"West Singhbhum|Tonto": {
+"xy": [
+85.5921,
+22.3859
+],
+"src": "hq"
+},
+"West Singhbhum|Kumardungi": {
+"xy": [
+85.8788,
+22.2166
+],
+"src": "hq"
+},
+"West Singhbhum|Manjhgaon": {
+"xy": [
+85.8815,
+22.0941
+],
+"src": "hq"
+},
+"West Singhbhum|Nouamundi": {
+"xy": [
+85.5024,
+22.1614
+],
+"src": "hq"
+},
+"West Singhbhum|Manjhari": {
+"xy": [
+85.9311,
+22.3357
+],
+"src": "hq"
+},
+"West Singhbhum|Bandhgaon": {
+"xy": [
+85.3306,
+22.8612
+],
+"src": "hq"
+},
+"West Singhbhum|Sonua": {
+"xy": [
+85.4628,
+22.5786
+],
+"src": "hq"
+},
+"West Singhbhum|Manoharpur": {
+"xy": [
+85.1934,
+22.3753
+],
+"src": "hq"
+},
+"Khunti|Arki": {
+"xy": [
+85.5295,
+23.0016
+],
+"src": "hq"
+},
+"Khunti|Karrah": {
+"xy": [
+85.1228,
+23.1298
+],
+"src": "hq"
+},
+"Khunti|Khunti": {
+"xy": [
+85.2808,
+23.0729
+],
+"src": "hq"
+},
+"Khunti|Murhu": {
+"xy": [
+85.2834,
+22.9698
+],
+"src": "hq"
+},
+"Khunti|Rania": {
+"xy": [
+85.106,
+22.7778
+],
+"src": "hq"
+},
+"Khunti|Torpa": {
+"xy": [
+85.0886,
+22.9368
+],
+"src": "hq"
+},
+"East Singhbhum|Baharagoda": {
+"xy": [
+86.7181,
+22.2759
+],
+"src": "hq"
+},
+"East Singhbhum|Chakulia": {
+"xy": [
+86.7192,
+22.4823
+],
+"src": "hq"
+},
+"East Singhbhum|Dhalbhumgarh": {
+"xy": [
+86.5531,
+22.5055
+],
+"src": "hq"
+},
+"East Singhbhum|Dumaria": {
+"xy": [
+86.439,
+22.4449
+],
+"src": "hq"
+},
+"East Singhbhum|Ghatshila": {
+"xy": [
+86.4764,
+22.5849
+],
+"src": "hq"
+},
+"East Singhbhum|Golmuri cum Jugsalai": {
+"xy": [
+86.1731,
+22.808
+],
+"src": "hq"
+},
+"East Singhbhum|Musabani": {
+"xy": [
+86.458,
+22.5152
+],
+"src": "hq"
+},
+"East Singhbhum|Patamda": {
+"xy": [
+86.3881,
+22.9067
+],
+"src": "hq"
+},
+"East Singhbhum|Potka": {
+"xy": [
+86.2205,
+22.6188
+],
+"src": "hq"
+},
+"Mayurbhanj|Badasahi": {
+"xy": [
+86.7398,
+21.7271
+],
+"src": "hq"
+},
+"Mayurbhanj|Bahalda": {
+"xy": [
+86.0792,
+22.3931
+],
+"src": "hq"
+},
+"Mayurbhanj|Bangriposi": {
+"xy": [
+86.535,
+22.1682
+],
+"src": "hq"
+},
+"Mayurbhanj|Baripada": {
+"xy": [
+86.7493,
+21.9113
+],
+"src": "hq"
+},
+"Mayurbhanj|Betnoti": {
+"xy": [
+86.8476,
+21.7391
+],
+"src": "hq"
+},
+"Mayurbhanj|Bijatala": {
+"xy": [
+86.3116,
+22.2454
+],
+"src": "centroid"
+},
+"Mayurbhanj|Bisoi": {
+"xy": [
+86.4014,
+22.174
+],
+"src": "hq"
+},
+"Mayurbhanj|Gopabandhunagar": {
+"xy": [
+86.6888,
+21.657
+],
+"src": "centroid"
+},
+"Mayurbhanj|Jamda": {
+"xy": [
+86.0503,
+22.2598
+],
+"src": "hq"
+},
+"Mayurbhanj|Jashipur (Joshipur)": {
+"xy": [
+86.0694,
+21.9832
+],
+"src": "hq"
+},
+"Mayurbhanj|Kaptipada": {
+"xy": [
+86.5192,
+21.526
+],
+"src": "hq"
+},
+"Mayurbhanj|Karanjia": {
+"xy": [
+85.97,
+21.7747
+],
+"src": "hq"
+},
+"Mayurbhanj|Khunta": {
+"xy": [
+86.6236,
+21.7152
+],
+"src": "hq"
+},
+"Mayurbhanj|Kuliana": {
+"xy": [
+86.6475,
+22.0789
+],
+"src": "hq"
+},
+"Mayurbhanj|Kusumi": {
+"xy": [
+86.1144,
+22.1351
+],
+"src": "centroid"
+},
+"Mayurbhanj|Morada": {
+"xy": [
+86.9774,
+21.8546
+],
+"src": "hq"
+},
+"Mayurbhanj|Rairangpur": {
+"xy": [
+86.2292,
+22.2343
+],
+"src": "hq"
+},
+"Mayurbhanj|Raruan": {
+"xy": [
+85.8553,
+21.9696
+],
+"src": "hq"
+},
+"Mayurbhanj|Rasgovindpur": {
+"xy": [
+87.0454,
+21.782
+],
+"src": "hq"
+},
+"Mayurbhanj|Samakhunta": {
+"xy": [
+86.6554,
+21.9399
+],
+"src": "centroid"
+},
+"Mayurbhanj|Saraskana": {
+"xy": [
+86.6059,
+22.2268
+],
+"src": "centroid"
+},
+"Mayurbhanj|Sukruli": {
+"xy": [
+85.8813,
+21.9078
+],
+"src": "centroid"
+},
+"Mayurbhanj|Suliapada": {
+"xy": [
+86.9362,
+22.0317
+],
+"src": "hq"
+},
+"Mayurbhanj|Thakurmunda": {
+"xy": [
+86.1462,
+21.5285
+],
+"src": "hq"
+},
+"Mayurbhanj|Tiring": {
+"xy": [
+86.0637,
+22.517
+],
+"src": "hq"
+},
+"Mayurbhanj|Udala": {
+"xy": [
+86.56,
+21.5847
+],
+"src": "hq"
+}
+},
+"districts": {
+"West Singhbhum": [
+85.8035,
+22.5525
+],
+"East Singhbhum": [
+86.1731,
+22.808
+],
+"Gumla": [
+84.5446,
+23.0403
+],
+"Khunti": [
+85.2808,
+23.0729
+],
+"Pakur": [
+87.8447,
+24.6402
+],
+"Mayurbhanj": [
+86.7493,
+21.9113
+]
+},
+"state": {
+"Jharkhand (Ranchi)": [
+85.3096,
+23.3441
+]
+},
+"_source": "Census 2011 sub-district HQ points (datta07/INDIAN-SHAPEFILES, GitHub); missing Mayurbhanj blocks = average of village locations in the block. Representative only."
+}

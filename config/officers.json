@@ -1,0 +1,53 @@
+{
+  "_note": "Kobo username -> display name and home district ('State' for state team). Only the officer who logged an item can close or modify it. Logging health checks cover officers whose district is not 'State'. Add new staff here.",
+  "officers": {
+    "sulagna_dutta": {
+      "name": "Sulagna Dutta",
+      "district": "Khunti"
+    },
+    "sanjeet_ekka": {
+      "name": "Sanjeet Ekka",
+      "district": "Gumla"
+    },
+    "zeyaul_mustufa123": {
+      "name": "Zeyaul Mustufa",
+      "district": "West Singhbhum"
+    },
+    "navin_singh": {
+      "name": "Navin Kumar",
+      "district": "West Singhbhum"
+    },
+    "mahadev_13": {
+      "name": "Mahadev Mukhi",
+      "district": "East Singhbhum"
+    },
+    "dipti_mishra": {
+      "name": "Diptimayee Mishra",
+      "district": "Mayurbhanj"
+    },
+    "vivek_k1": {
+      "name": "Vivek Kumar",
+      "district": "Pakur"
+    },
+    "rahul_shekhar": {
+      "name": "Rahul Shekhar",
+      "district": "East Singhbhum"
+    },
+    "nausad_akhtar": {
+      "name": "Nausad Akhtar",
+      "district": "State"
+    },
+    "mantu_rajak": {
+      "name": "Mantu Rajak",
+      "district": "Gumla"
+    },
+    "pranawjha": {
+      "name": "Pranaw Kumar",
+      "district": "State"
+    },
+    "parikshit_munda": {
+      "name": "Parikshit Munda",
+      "district": "State"
+    }
+  }
+}
