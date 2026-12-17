@@ -7,21 +7,25 @@ def _get(url, token, **kw):
     if r.status_code == 404: raise SystemExit(f'Kobo said 404 Not found for {url.split("?")[0]}: check the form ID (DAL_ASSET_UID / UPDATE_ASSET_UID).')
     r.raise_for_status(); return r
 
+def _clean(url):
+    return url.split('?')[0]   # Kobo copies ?format=json into the links it returns; file downloads must not carry it
+
 def fetch_export(server, token, uid, name, out_path):
     """Use the export setting saved in Kobo under `name` (XLS, labels, all versions)."""
     api = f'{server.rstrip("/")}/api/v2/assets/{uid}'
     settings = _get(f'{api}/export-settings/?format=json', token).json().get('results', [])
     es = next((s for s in settings if s.get('name', '').strip().lower() == name.lower()), None)
     if not es: raise SystemExit(f'No saved export called "{name}" in Kobo. Data > Downloads > Advanced options > "Save selection as" {name}.')
-    url = es.get('data_url_xlsx')
-    if url:  # synchronous export of the saved setting
-        data = _get(url, token).content
-    else:    # fall back: start an export with the same settings and wait for it
+    data = None
+    if es.get('data_url_xlsx'):  # quick route: synchronous export of the saved setting
+        try: data = _get(_clean(es['data_url_xlsx']), token).content
+        except requests.HTTPError as e: print('Quick export not available, using the standard export instead:', e)
+    if data is None:             # standard route: start an export with the same settings and wait for it
         r = requests.post(f'{api}/exports/?format=json', headers={'Authorization': f'Token {token}'}, json=es['export_settings'], timeout=120)
-        r.raise_for_status(); job = r.json()['url']
+        r.raise_for_status(); job = _clean(r.json()['url']) + '?format=json'
         for _ in range(60):
-            j = _get(job + ('&' if '?' in job else '?') + 'format=json', token).json()
-            if j.get('status') == 'complete': data = _get(j['result'], token).content; break
+            j = _get(job, token).json()
+            if j.get('status') == 'complete': data = _get(_clean(j['result']), token).content; break
             if j.get('status') == 'error': raise SystemExit('Kobo export failed: ' + str(j.get('messages')))
             time.sleep(5)
         else: raise SystemExit('Kobo export took too long; the next run will try again.')
