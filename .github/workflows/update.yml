@@ -3,12 +3,14 @@ on:
   schedule:
     - cron: '30 3-13 * * 1-6'   # every hour, 09:00-19:00 IST, Monday to Saturday
   workflow_dispatch: {}          # "Run workflow" button for a manual refresh
+  repository_dispatch:           # instant refresh: Kobo calls this after every new submission
+    types: [kobo_submission]
 permissions:
   contents: read
   pages: write
   id-token: write
-concurrency:
-  group: pages
+concurrency:                     # one run at a time; submissions that arrive during a run
+  group: pages                   # are covered by a single follow-up run
   cancel-in-progress: false
 jobs:
   build:
