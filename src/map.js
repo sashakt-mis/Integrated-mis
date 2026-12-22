@@ -14,7 +14,10 @@ function mp(){const f=$('p_from').value||D.meta.from,t=$('p_to').value||D.meta.t
   v.forEach(a=>{if(!a.block||/^District/i.test(a.block)||a.level==='District'||a.level==='State'){hq.n++;return}const k=norm(a.block);if(!blk.has(k))blk.set(k,{name:a.block,n:0,lv:{}});const b=blk.get(k);b.n++;b.lv[a.level]=(b.lv[a.level]||0)+1});
   stat[dn]={n:v.length,blk,hq,off:offN(dn),field:v.filter(a=>/Facility|AAM|Community/.test(a.level)).length}});
  const val=(n,dn)=>metric==='share'?n/Math.max(1,stat[dn].n):metric==='rate'?n/(stat[dn].off*wd):n;
- const allv=DIST.flatMap(dn=>[...stat[dn].blk.values()].map(b=>val(b.n,dn))),vmax=Math.max(1e-9,d3.max(allv)||1);
+ // colour weight: in "share" view a block's share is scaled down when it rests on few entries, so 10% from 18 entries shows darker than 10% from 5
+ const allN=DIST.flatMap(dn=>[...stat[dn].blk.values()].map(b=>b.n)).sort(d3.ascending),NREF=Math.max(5,Math.round(d3.quantile(allN,.75)||5)),conf=n=>Math.min(1,Math.sqrt(n/NREF));
+ const cval=(n,dn)=>metric==='share'?val(n,dn)*conf(n):val(n,dn),NMAX=Math.max(1,d3.max(allN)||1);
+ const allv=DIST.flatMap(dn=>[...stat[dn].blk.values()].map(b=>cval(b.n,dn))),vmax=Math.max(1e-9,d3.max(allv)||1);
  const shade=d3.scaleSequential([0,vmax],d3.interpolateRgb('#FFFFFF','#2E8B57')).clamp(true),fmtv=v=>metric==='share'?Math.round(v*100)+'%':metric==='rate'?v.toFixed(2):Math.round(v);
  const stateN=X.filter(a=>(a.level==='State'||/State/.test(a.dist))&&!a.internal),odis=stateN.filter(a=>a.odisha),jh=stateN.length-odis.length;
  // KPIs: level playing field
@@ -25,7 +28,8 @@ function mp(){const f=$('p_from').value||D.meta.from,t=$('p_to').value||D.meta.t
  PN.forEach(([name,r,c])=>{const pw=scoped&&cols>1&&!name.startsWith('__')?PW*1.33:PW,ph=pw*.78;if(cols===1&&name==='__locator')return;const box=document.createElement('div');box.style.cssText=`border:1px solid var(--line);border-radius:8px;background:${name==='Ranchi'?'#F6F2FA':'#fff'};padding:6px 8px;min-height:${ph*0.6}px`;
   if(cols>1){box.style.gridRow=r;box.style.gridColumn=c}el.appendChild(box);
   if(name==='__legend'){box.innerHTML=`<div style="font:600 13px Poppins;color:var(--navy);margin-bottom:4px">How to read</div><div style="font-size:12px;line-height:1.7">
-   <div><span style="display:inline-block;width:46px;height:10px;background:linear-gradient(90deg,#fff,#2E8B57);border:1px solid #ccc;vertical-align:middle"></span> block shading = ${metric==='share'?"share of that district's own entries":metric==='rate'?'entries per officer per working day':'number of entries'}</div>
+   <div><span style="display:inline-block;width:46px;height:10px;background:linear-gradient(90deg,#fff,#2E8B57);border:1px solid #ccc;vertical-align:middle"></span> block shading = ${metric==='share'?`share of that district's own entries, weighted by number: a block needs ${NREF}+ entries for full colour, so 10% from 18 entries is darker than 10% from 5`:metric==='rate'?'entries per officer per working day':'number of entries'}</div>
+   <div>Donut size = number of entries, on one scale for all districts.${metric==='share'?' Labels: share · entries.':''}</div>
    <div>Mini donut = what kind of work in the block: ${LV.map(([k,l])=>`<span style="color:${LVC[k]}">●</span> ${l}`).join(' ')}</div>
    <div><span style="display:inline-block;width:12px;height:12px;border:2.5px solid #26364D;border-radius:50%;vertical-align:middle"></span> district HQ (district-level work)</div>
    <div style="color:var(--mut)">Each district is drawn at its own scale in an equal panel, placed roughly where it lies. Locations are representative, not exact.</div></div>`;return}
@@ -52,17 +56,17 @@ function mp(){const f=$('p_from').value||D.meta.from,t=$('p_to').value||D.meta.t
   const s=d3.select(box).append('svg').attr('width',w).attr('height',h);s.selectAll('path.d').data(df).join('path').attr('d',pa).attr('fill','#FAF7F3').attr('stroke','#5E6670').attr('stroke-width',1.4);
   const bget=nm=>S.blk.get(al[norm(nm)]||norm(nm))||S.blk.get(norm(nm))||[...S.blk.values()].find(b=>norm(b.name)===(al[norm(nm)]||norm(nm)));
   const pts=[];
-  if(bf.length){s.selectAll('path.b').data(bf).join('path').attr('d',pa).attr('fill',x=>{const b=bget(x.properties.name);return b?shade(val(b.n,name)):'#fff'}).attr('stroke','#D6D0C7').attr('stroke-width',.7)
-    .on('mousemove',(e,x)=>{const b=bget(x.properties.name);sT(e,`<b>${esc(x.properties.name)}</b><br>${b?`${b.n} entries · ${Math.round(100*b.n/Math.max(1,S.n))}% of ${esc(name)}'s work`:'no entries in period'}`)}).on('mouseleave',hT);
+  if(bf.length){s.selectAll('path.b').data(bf).join('path').attr('d',pa).attr('fill',x=>{const b=bget(x.properties.name);return b?shade(cval(b.n,name)):'#fff'}).attr('stroke','#D6D0C7').attr('stroke-width',.7)
+    .on('mousemove',(e,x)=>{const b=bget(x.properties.name);sT(e,`<b>${esc(x.properties.name)}</b><br>${b?`${b.n} entries · ${Math.round(100*b.n/Math.max(1,S.n))}% of ${esc(name)}'s work${metric==='share'&&b.n<NREF?`<br><span style="color:#9A948E">shaded lighter: fewer than ${NREF} entries</span>`:''}`:'no entries in period'}`)}).on('mouseleave',hT);
    bf.forEach(x=>{const b=bget(x.properties.name);if(b)pts.push({b,xy:pa.centroid(x),nm:x.properties.name})})}
   else{Object.entries(D.loc.blocks).filter(([k])=>k.startsWith(name+'|')).forEach(([k,xy])=>{const nm=k.split('|')[1],b=bget(nm),[x,y]=pr(xy);
-    s.append('circle').attr('cx',x).attr('cy',y).attr('r',b?7:3).attr('fill',b?shade(val(b.n,name)):'#fff').attr('stroke','#BDB6AC').on('mousemove',e=>sT(e,`<b>${esc(nm)}</b><br>${b?b.n+' entries':'no entries in period'}`)).on('mouseleave',hT);
+    s.append('circle').attr('cx',x).attr('cy',y).attr('r',b?7:3).attr('fill',b?shade(cval(b.n,name)):'#fff').attr('stroke','#BDB6AC').on('mousemove',e=>sT(e,`<b>${esc(nm)}</b><br>${b?b.n+' entries':'no entries in period'}`)).on('mouseleave',hT);
     if(b)pts.push({b,xy:[x,y],nm})})}
-  const rS=d3.scaleSqrt([0,Math.max(1,d3.max(pts,p=>p.b.n)||1)],[4,Math.min(13,w/22)]);
+  const rS=d3.scaleSqrt([0,NMAX],[3,Math.min(13,w/22)]);  // same size scale in every district, so a dot's size means the same number everywhere
   pts.forEach(p=>{const data=LV.map(([k])=>({k,v:p.b.lv[k]||0})).filter(x=>x.v),r=rS(p.b.n),g=s.append('g').attr('transform',`translate(${p.xy})`);
    g.selectAll('path').data(d3.pie().value(x=>x.v).sort(null)(data)).join('path').attr('d',d3.arc().innerRadius(r*.45).outerRadius(r)).attr('fill',x=>LVC[x.data.k]).attr('stroke','#fff').attr('stroke-width',.8);
    g.append('circle').attr('r',r+1).attr('fill','transparent').on('mousemove',e=>sT(e,`<b>${esc(p.nm)}</b> · ${p.b.n} entries (${Math.round(100*p.b.n/Math.max(1,S.n))}% of district)<br>${data.map(x=>`${LV.find(l=>l[0]===x.k)[1]}: ${x.v}`).join(' · ')}`)).on('mouseleave',hT)});
-  pts.sort((a,b)=>b.b.n-a.b.n).slice(0,3).forEach(p=>s.append('text').attr('x',p.xy[0]).attr('y',p.xy[1]-rS(p.b.n)-3).attr('text-anchor','middle').style('font-size','10.5px').style('font-weight','700').style('paint-order','stroke').style('stroke','#fff').style('stroke-width','3px').text(`${p.nm} ${fmtv(val(p.b.n,name))}`));
+  pts.sort((a,b)=>b.b.n-a.b.n).slice(0,3).forEach(p=>s.append('text').attr('x',p.xy[0]).attr('y',p.xy[1]-rS(p.b.n)-3).attr('text-anchor','middle').style('font-size','10.5px').style('font-weight','700').style('paint-order','stroke').style('stroke','#fff').style('stroke-width','3px').text(metric==='share'?`${p.nm} ${fmtv(val(p.b.n,name))} · ${p.b.n}`:`${p.nm} ${fmtv(val(p.b.n,name))}`));
   const hq=D.loc.districts[name];if(hq){const [x,y]=pr(hq),r=Math.max(5,Math.sqrt(S.hq.n/Math.max(1,S.n))*Math.min(w,h)/7);
    s.append('circle').attr('cx',x).attr('cy',y).attr('r',r).attr('fill','none').attr('stroke','#26364D').attr('stroke-width',2.5).on('mousemove',e=>sT(e,`<b>${esc(name)} district HQ</b><br>${S.hq.n} district-level entries (${Math.round(100*S.hq.n/Math.max(1,S.n))}%)`)).on('mouseleave',hT);
    s.append('text').attr('x',x+r+3).attr('y',y+4).style('font-size','10.5px').style('fill','#26364D').style('font-weight','700').style('paint-order','stroke').style('stroke','#fff').style('stroke-width','3px').text(`HQ ${Math.round(100*S.hq.n/Math.max(1,S.n))}%`)}

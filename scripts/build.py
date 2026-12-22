@@ -49,6 +49,8 @@ for u in sorted(updates, key=lambda u: u.get('_submission_time', '')):
 print('Item updates:', dict(log))
 for i in items: i.pop('owner_user', None)   # usernames are not published
 payload['meta']['built'] = (dt.datetime.utcnow() + dt.timedelta(hours=5, minutes=30)).strftime('%d %b %Y, %H:%M IST')
+payload['meta']['built_iso'] = dt.datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%SZ')
+payload['roster'] = [{'name': v['name'], 'district': v['district']} for v in OFF.values()]
 payload['scope'] = 'all'
 
 # 5. Lock and assemble the page
@@ -57,7 +59,7 @@ data = {'enc': {'all': encrypt(payload, PASS)},
         'geo': json.load(open(path('assets/geo.json'))), 'loc_note': payload['loc'].get('note', json.load(open(path('config/locations.json')))['_source'])}
 rd = lambda p: open(path(p)).read()
 t = rd('src/template.html')
-t = t.replace('/*AFHCJS*/', rd('src/afhc.js')).replace('/*INSJS*/', rd('src/insights.js')).replace('/*MAPJS*/', rd('src/map.js')).replace('/*REPJS*/', rd('src/reports.js')).replace('/*LHJS*/', rd('src/health.js'))
+t = t.replace('/*AFHCJS*/', rd('src/afhc.js')).replace('/*INSJS*/', rd('src/insights.js')).replace('/*MAPJS*/', rd('src/map.js')).replace('/*REPJS*/', rd('src/reports.js')).replace('/*LHJS*/', rd('src/health.js')).replace('/*DUJS*/', rd('src/daily.js'))
 t = t.replace('/*LOGO*/', rd('assets/logo.txt').strip())
 t = t.replace('<script>/*MPRTPL*/</script>', '<script>window.MPR_TPL="' + base64.b64encode(open(path('assets/MPR_tagged.docx'), 'rb').read()).decode() + '";</script>')
 t = t.replace('<script>/*SLOGO*/</script>', '<script>window.SASHAKT_LOGO=' + json.dumps(rd('assets/sashakt_logo.txt').strip()) + ';</script>')

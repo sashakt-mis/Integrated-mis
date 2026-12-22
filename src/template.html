@@ -51,6 +51,23 @@ tr.od td{background:#FFF7F1}
 .note{font-size:12px;color:var(--mut);margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
 .warn{font-size:12.5px;background:var(--accl);border-left:4px solid var(--acc);padding:8px 12px;border-radius:0 6px 6px 0;color:#6E3410;margin-bottom:10px}
 .empty{color:var(--dim);font-size:13px;padding:22px;text-align:center;border:1px dashed var(--line);border-radius:8px}
+.du-note{background:var(--accl);border:1px solid #F3D3BC;color:#7a4317;border-radius:8px;padding:9px 12px;margin-bottom:12px;font-size:13px}
+.du-fresh{font-size:12.5px;color:var(--mut);margin:-4px 0 10px}.du-fresh b{color:var(--navy)}
+.du-dist{background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:12px;overflow:hidden}
+.du-dist>h3{margin:0;padding:10px 14px;font:600 15px Poppins,sans-serif;color:var(--navy);background:#FBFAF8;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.du-c{margin-left:auto;font:600 12px 'Nunito Sans',sans-serif;color:var(--mut)}.du-acts,.du-oacts{display:flex;gap:6px}.du-oacts{margin-left:auto}
+.du-acts .btn,.du-oacts .btn{padding:5px 10px;font-size:12.5px;text-decoration:none}
+.btn.du-wa{background:#1FA855;border-color:#1FA855;color:#fff}.btn.du-wa:hover{filter:brightness(.94)}
+.du-off{padding:10px 14px;border-bottom:1px dashed var(--line)}.du-off:last-child{border-bottom:0}
+.du-nm{font-weight:700;color:var(--navy);display:flex;flex-wrap:wrap;gap:8px;align-items:center}.du-nm>span:first-child{font-weight:400;font-size:12px;color:var(--dim)}
+.du-off ol{margin:6px 0 0;padding-left:22px}.du-off li{margin:0 0 8px}
+.du-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}.du-tg{font-size:11.5px;border-radius:4px;padding:1px 7px;background:#F1EEEA;color:var(--mut)}
+.du-tg.pl{background:#EAF0F7;color:#2F5C8F}.du-tg.fu{background:var(--ambl);color:#8a5a00}.du-tg.late{font-style:italic;color:var(--dim)}
+.du-sub{font-size:12.5px;color:var(--mut);margin-top:2px}.du-sub b{color:var(--txt);font-weight:600}
+.du-none{padding:8px 14px;background:#FBFAF8;border-top:1px solid var(--line);font-size:12.5px;color:var(--mut)}
+.du-prev{display:none;white-space:pre-wrap;font:12.5px/1.5 'Nunito Sans',sans-serif;background:#F4F1EC;border:1px solid var(--line);border-radius:8px;padding:10px;margin:8px 0}.du-prev.on{display:block}
+.du-toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;border-radius:6px;padding:8px 14px;font-size:13px;display:none;z-index:50}
+@media(max-width:700px){.du-oacts{width:100%;margin-left:0}.du-oacts .btn,.du-acts .btn{flex:1;text-align:center;white-space:nowrap}.du-acts{width:100%}}
 .chip{display:inline-block;font-size:12px;padding:2px 8px;border:1px solid var(--line);border-radius:10px;margin:2px 4px 2px 0;background:#FAF7F3}
 .upd{font:600 11.5px 'Nunito Sans',sans-serif;border:1px solid var(--acc);color:var(--acc);background:#fff;border-radius:5px;padding:3px 8px;cursor:pointer}
 #tip{position:fixed;pointer-events:none;background:#fff;border:1px solid #D9D3CB;box-shadow:0 2px 8px rgba(0,0,0,.12);padding:6px 9px;border-radius:6px;font-size:12.5px;display:none;z-index:30;max-width:300px}
@@ -84,7 +101,7 @@ tr.od td{background:#FFF7F1}
   <div class="meta" id="meta"></div>
 </div></div>
 <nav><div class="nav-in" id="nav">
-  <button data-t="fa" class="on">Field activity</button><button data-t="in">Insights</button><button data-t="mt">Meetings &amp; trainings</button><button data-t="fu">Follow-up items</button><button data-t="lh">Logging health</button>
+  <button data-t="fa" class="on">Field activity</button><button data-t="du">Daily updates</button><button data-t="in">Insights</button><button data-t="mt">Meetings &amp; trainings</button><button data-t="fu">Follow-up items</button><button data-t="lh">Logging health</button>
   <button data-t="af">AFHC readiness</button><button data-t="mp">Effort map</button>
 </div></nav>
 <main>
@@ -137,6 +154,21 @@ tr.od td{background:#FFF7F1}
 </section>
 
 <!-- INSIGHTS -->
+<!-- DAILY UPDATES -->
+<section class="tab" id="t_du">
+  <div class="filters">
+    <div class="f"><label>Day</label><div style="display:flex;gap:4px"><button class="btn ghost" id="du_prev" title="Previous working day">‹</button><input type="date" id="du_day"><button class="btn ghost" id="du_next" title="Next working day">›</button><button class="btn ghost" id="du_latest">Latest</button></div></div>
+    <div class="f"><label>District</label><select id="du_dist"></select></div>
+    <label style="display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mut)"><input type="checkbox" id="du_pl" checked> Show block in post</label>
+    <label style="display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mut)"><input type="checkbox" id="du_sp"> Add "support needed" lines</label>
+  </div>
+  <div class="du-fresh" id="du_fresh"></div>
+  <div class="kpis" id="k_du"></div>
+  <div class="du-note"><b>After you submit in Kobo:</b> wait a few minutes until "Updated" above shows the new time, then tap <b>Share my update</b> under your name and post it in the Sashakt-Ops group. Keep an eye on your district colleagues: anyone who hasn't logged shows under "No entry yet". The state team shares one combined update from its card.</div>
+  <div id="du_ban"></div>
+  <div id="du_cards"></div>
+  <div class="du-toast" id="du_toast">Copied. Paste it in the WhatsApp group.</div>
+</section>
 <section class="tab" id="t_in"></section>
 <!-- MEETINGS & TRAININGS -->
 <section class="tab" id="t_mt">
@@ -180,7 +212,7 @@ tr.od td{background:#FFF7F1}
 <!-- MAP -->
 <section class="tab" id="t_mp">
   <div class="filters"><div class="f"><label>From</label><input type="date" id="p_from"></div><div class="f"><label>To</label><input type="date" id="p_to"></div>
-    <div class="f"><label>Show</label><select id="p_metric"><option value="share">Share of each district's own effort</option><option value="rate">Entries per officer per working day</option><option value="raw">Number of entries</option></select></div></div>
+    <div class="f"><label>Show</label><select id="p_metric"><option value="share">Share of district effort, weighted by entries</option><option value="rate">Entries per officer per working day</option><option value="raw">Number of entries</option></select></div></div>
   <div class="kpis" id="k_mp"></div>
   <div class="card w12" style="margin-bottom:12px"><h2>Where each district's effort goes</h2><div class="cap">One equal panel per district, so a one-officer district gets the same space as a two-officer one · hover for numbers</div><div id="c_map"></div><div class="note" id="mapsrc"></div></div>
   <div class="card w12"><h2>Blocks with no entries</h2><div class="cap">In the selected period</div><div id="gaps" style="max-height:220px;overflow:auto"></div></div>
@@ -244,7 +276,7 @@ function init(){const L=D.L;if(window.SASHAKT_LOGO){$('slogo').innerHTML=`<img s
  $('t_items').querySelector('tbody').onclick=e=>{const b=e.target.closest('button[data-id]');if(b)openForm(b.dataset.id)};$('pclose').onclick=()=>{$('panel').style.display='none';$('pframe').src='about:blank'};
  sortable('t_off');sortable('t_items');initRep();render();addEventListener('resize',()=>{clearTimeout(window._r);window._r=setTimeout(render,180)})}
 const tab=()=>document.querySelector('#nav .on').dataset.t;
-function render(){({fa,in:ins,mt,fu,lh,af,mp})[tab()]()}
+function render(){({fa,du,in:ins,mt,fu,lh,af,mp})[tab()]()}
 const W=el=>Math.max(260,el.clientWidth||300);
 function cnt(arr,f){const m=new Map();arr.forEach(a=>{let k=f(a);(Array.isArray(k)?k:[k]).forEach(x=>{if(x==null||x==='')return;m.set(x,(m.get(x)||0)+1)})});return [...m].map(([k,v])=>({k,v})).sort((a,b)=>b.v-a.v)}
 function hbar(el,data,o={}){const w=W(el),L=Math.min(o.L||170,w*.46),bh=o.bh||17,g=5,h=data.length*(bh+g)+4,max=Math.max(1,...data.map(d=>d.v)),x=d3.scaleLinear([0,max],[0,w-L-44]),mc=Math.floor((L-6)/6.6);
@@ -387,6 +419,7 @@ function af(){const el=$('afhc');if(!D.afhc){el.innerHTML=`<div class="card w12"
 /*INSJS*/
 /*LHJS*/
 /*MAPJS*/
+/*DUJS*/
 /*REPJS*/
 // ===== PDF REPORTS =====
 function initRep(){$('openRep').onclick=()=>needDL(()=>{$('rep').style.display='block';const t=new Date(D.meta.to),f=new Date(t);f.setDate(f.getDate()-29);$('r_to').value=D.meta.to;$('r_from').value=f.toISOString().slice(0,10);fillBlocks();makeRep();$('rep').scrollIntoView({behavior:'smooth'})});
