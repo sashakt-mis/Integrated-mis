@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sashakt · Field MIS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&family=Poppins:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F7F5F2;--panel:#fff;--line:#E7E2DB;--txt:#2B2B2B;--mut:#6B6560;--dim:#9A948E;--acc:#DD6E2C;--accd:#B5541C;--accl:#FDF1E8;--navy:#26364D;
+--grn:#287F53;--grnl:#E3F2EA;--amb:#E0A33A;--ambl:#FFF3D6;--red:#C2502A;--redl:#FBE3D6;--blu:#2F6DB5}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.55 'Nunito Sans',system-ui,'Segoe UI',Roboto,sans-serif}
+.mast{background:#fff;border-top:4px solid var(--acc);border-bottom:1px solid var(--line)}
+.mast-in{max-width:1320px;margin:auto;padding:14px 22px 8px;display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
+.mast img{height:46px}.mast h1{font:600 22px Poppins,sans-serif;color:var(--navy);margin:0}.mast h1 b{color:var(--acc);font-weight:600}
+.mast .eyebrow{font:600 11px Poppins,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--grn)}
+.mast .meta{width:100%;display:flex;flex-wrap:wrap;gap:6px 20px;font-size:12.5px;color:var(--mut)}.mast .meta b{color:var(--navy)}
+.mast .grow{flex:1}
+.btn{font:600 13px 'Nunito Sans',sans-serif;border:1px solid var(--acc);color:var(--acc);background:#fff;border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover,.btn.pri{background:var(--acc);color:#fff}.btn.ghost{border-color:var(--line);color:var(--mut)}
+nav{position:sticky;top:0;z-index:6;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 1px 3px rgba(0,0,0,.03)}
+.nav-in{max-width:1320px;margin:auto;display:flex;gap:2px;padding:0 14px;overflow-x:auto}
+nav button{background:none;border:0;border-bottom:3px solid transparent;color:var(--mut);padding:11px 14px;font:500 13.5px Poppins,sans-serif;cursor:pointer;white-space:nowrap}
+nav button.on{color:var(--acc);border-bottom-color:var(--acc)}
+main{max-width:1320px;margin:auto;padding:14px 22px 50px}
+.tab{display:none}.tab.on{display:block}
+.filters{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:12px}
+.f{display:flex;flex-direction:column;gap:3px}.f label{font:600 11px 'Nunito Sans',sans-serif;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+select,input{font:14px 'Nunito Sans',sans-serif;border:1px solid #D9D3CB;border-radius:6px;padding:6px 9px;background:#fff;color:var(--txt)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:#fff;border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:8px;padding:10px 12px;position:relative}
+.kpi .l{font:600 11px 'Nunito Sans',sans-serif;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;padding-right:40px}
+.kpi .v{font:600 26px Poppins,sans-serif;color:var(--navy);line-height:1.25}.kpi .s{font-size:12px;color:var(--mut)}
+.kpi .p{position:absolute;top:9px;right:10px;font:600 12px Poppins,sans-serif;color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
+.card{grid-column:span 6;background:#fff;border:1px solid var(--line);border-radius:10px;padding:13px 15px;min-width:0}
+.card.w12{grid-column:span 12}.card.w4{grid-column:span 4}.card.w8{grid-column:span 8}.card.w3{grid-column:span 3}
+.card h2{font:600 15px Poppins,sans-serif;color:var(--navy);margin:0 0 2px}.card .cap{font-size:12px;color:var(--mut);margin-bottom:8px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mut);margin:0 0 6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+svg text{fill:#5E5853;font:11.5px 'Nunito Sans',sans-serif}svg .ax path,svg .ax line{stroke:#D9D3CB}svg .gl line{stroke:#F0ECE6}svg .gl path{display:none}
+.vl{fill:#2B2B2B!important;font-weight:700!important}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid #F0ECE6;vertical-align:top}
+th{font:600 12px Poppins,sans-serif;color:var(--navy);background:#FAF7F3;position:sticky;top:0;cursor:pointer}
+.tw{max-height:460px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700}.b-Open{background:var(--redl);color:#93401A}.b-InProcess{background:var(--ambl);color:#7A5300}.b-Closed{background:var(--grnl);color:#1E6040}
+.tag{display:inline-block;font-size:10.5px;padding:1px 6px;border-radius:3px;background:#EFF3F8;color:#2F4F75;margin:2px 3px 0 0}
+.tag.f{background:var(--accl);color:var(--accd)}
+tr.od td{background:#FFF7F1}
+.flag{color:var(--red);font-weight:700}
+.note{font-size:12px;color:var(--mut);margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.warn{font-size:12.5px;background:var(--accl);border-left:4px solid var(--acc);padding:8px 12px;border-radius:0 6px 6px 0;color:#6E3410;margin-bottom:10px}
+.empty{color:var(--dim);font-size:13px;padding:22px;text-align:center;border:1px dashed var(--line);border-radius:8px}
+.du-note{background:var(--accl);border:1px solid #F3D3BC;color:#7a4317;border-radius:8px;padding:9px 12px;margin-bottom:12px;font-size:13px}
+.du-fresh{font-size:12.5px;color:var(--mut);margin:-4px 0 10px}.du-fresh b{color:var(--navy)}
+.du-dist{background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:12px;overflow:hidden}
+.du-dist>h3{margin:0;padding:10px 14px;font:600 15px Poppins,sans-serif;color:var(--navy);background:#FBFAF8;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.du-c{margin-left:auto;font:600 12px 'Nunito Sans',sans-serif;color:var(--mut)}.du-acts,.du-oacts{display:flex;gap:6px}.du-oacts{margin-left:auto}
+.du-acts .btn,.du-oacts .btn{padding:5px 10px;font-size:12.5px;text-decoration:none}
+.btn.du-wa{background:#1FA855;border-color:#1FA855;color:#fff}.btn.du-wa:hover{filter:brightness(.94)}
+.du-off{padding:10px 14px;border-bottom:1px dashed var(--line)}.du-off:last-child{border-bottom:0}
+.du-nm{font-weight:700;color:var(--navy);display:flex;flex-wrap:wrap;gap:8px;align-items:center}.du-nm>span:first-child{font-weight:400;font-size:12px;color:var(--dim)}
+.du-off ol{margin:6px 0 0;padding-left:22px}.du-off li{margin:0 0 8px}
+.du-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}.du-tg{font-size:11.5px;border-radius:4px;padding:1px 7px;background:#F1EEEA;color:var(--mut)}
+.du-tg.pl{background:#EAF0F7;color:#2F5C8F}.du-tg.fu{background:var(--ambl);color:#8a5a00}.du-tg.late{font-style:italic;color:var(--dim)}
+.du-sub{font-size:12.5px;color:var(--mut);margin-top:2px}.du-sub b{color:var(--txt);font-weight:600}
+.du-none{padding:8px 14px;background:#FBFAF8;border-top:1px solid var(--line);font-size:12.5px;color:var(--mut)}
+.du-prev{display:none;white-space:pre-wrap;font:12.5px/1.5 'Nunito Sans',sans-serif;background:#F4F1EC;border:1px solid var(--line);border-radius:8px;padding:10px;margin:8px 0}.du-prev.on{display:block}
+.du-toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;border-radius:6px;padding:8px 14px;font-size:13px;display:none;z-index:50}
+@media(max-width:700px){.du-oacts{width:100%;margin-left:0}.du-oacts .btn,.du-acts .btn{flex:1;text-align:center;white-space:nowrap}.du-acts{width:100%}}
+.chip{display:inline-block;font-size:12px;padding:2px 8px;border:1px solid var(--line);border-radius:10px;margin:2px 4px 2px 0;background:#FAF7F3}
+.upd{font:600 11.5px 'Nunito Sans',sans-serif;border:1px solid var(--acc);color:var(--acc);background:#fff;border-radius:5px;padding:3px 8px;cursor:pointer}
+#tip{position:fixed;pointer-events:none;background:#fff;border:1px solid #D9D3CB;box-shadow:0 2px 8px rgba(0,0,0,.12);padding:6px 9px;border-radius:6px;font-size:12.5px;display:none;z-index:30;max-width:300px}
+#gate{max-width:380px;margin:12vh auto;background:#fff;border:1px solid var(--line);border-top:4px solid var(--acc);border-radius:10px;padding:26px;text-align:center}
+#gate input{width:100%;margin-top:10px}#gate .btn{width:100%;margin-top:10px}
+#panel{display:none;margin-top:10px}#panel iframe{width:100%;height:76vh;border:1px solid var(--line);border-radius:8px;background:#fff}
+/* report builder */
+#rep{display:none;background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+#repPaper{background:#fff;width:794px;max-width:100%;margin:12px auto 0;padding:34px 38px;border:1px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.06);font-size:12.5px;color:#222}
+#repPaper h1{font:600 19px Poppins,sans-serif;color:var(--navy);margin:6px 0 2px}#repPaper h3{font:600 13.5px Poppins,sans-serif;color:var(--acc);margin:16px 0 6px;border-bottom:1.5px solid var(--acc);padding-bottom:3px}
+#repPaper table{font-size:11.5px}#repPaper th{position:static;background:#F4F0EA;cursor:default}#repPaper td,#repPaper th{border:1px solid #DDD6CC;padding:4px 6px}
+#repPaper .rk{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}#repPaper .rk div{border:1px solid #DDD6CC;border-radius:6px;padding:6px 8px}
+#repPaper .rk b{display:block;font:600 18px Poppins,sans-serif;color:var(--navy)}
+@media(max-width:900px){.card,.card.w4,.card.w8,.card.w3{grid-column:span 12}}
+@media(max-width:600px){main{padding:10px}.mast-in{padding:10px 12px}.mast h1{font-size:18px}.kpis{grid-template-columns:1fr 1fr}#repPaper{padding:18px}}
+@media print{body *{visibility:hidden}#repPaper,#repPaper *{visibility:visible}#repPaper{position:absolute;left:0;top:0;border:0;box-shadow:none;width:100%}}
+</style>
+</head>
+<body>
+<div id="gate"><img src="/*LOGO*/" style="height:46px" alt="Piramal Swasthya"><span id="gslogo"></span>
+  <div style="font:600 11px Poppins,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--grn);margin-top:10px">Sashakt · Field MIS</div>
+  <input id="pw" type="password" placeholder="Team passphrase" autocomplete="current-password"><button class="btn pri" id="go">Open dashboard</button>
+  <div style="font-size:11.5px;color:var(--mut);margin-top:8px">Viewing is open to the team. Downloads (PDF, Excel, MPR) need your personal download key.</div>
+  <div id="pwerr" style="color:#B3261E;font-size:12px;margin-top:8px"></div></div>
+<div id="app" style="display:none">
+<div class="mast"><div class="mast-in">
+  <img src="/*LOGO*/" alt="Piramal Swasthya"><span id="slogo"></span>
+  <div><div class="eyebrow">Sashakt Programme · Piramal Swasthya</div><h1><b>Field</b> Activity &amp; Action Register</h1></div>
+  <div class="grow"></div>
+  <button class="btn" id="openRep">⬇ Reports: PDF · Excel · MPR</button>
+  <div class="meta" id="meta"></div>
+</div></div>
+<nav><div class="nav-in" id="nav">
+  <button data-t="fa" class="on">Field activity</button><button data-t="du">Daily updates</button><button data-t="in">Insights</button><button data-t="mt">Meetings &amp; trainings</button><button data-t="fu">Follow-up items</button><button data-t="lh">Logging health</button>
+  <button data-t="af">AFHC readiness</button><button data-t="mp">Effort map</button>
+</div></nav>
+<main>
+<!-- REPORT BUILDER -->
+<section id="rep">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="font:600 16px Poppins,sans-serif;color:var(--navy);margin:0">PDF report</h2><button class="btn ghost" id="closeRep">Close</button></div>
+  <div class="filters" style="margin:10px 0 0">
+    <div class="f"><label>Report</label><select id="r_type">
+      <option value="BLTF">BLTF / BTF meeting pack</option><option value="BMR">Block monthly health review pack</option>
+      <option value="DHS">District review pack (DHS / DC / CS)</option><option value="DCAH">DCAH / DTF meeting pack (quarterly)</option>
+      <option value="FAC">Facility monthly review pack</option><option value="STATE">State review pack (TSU-NHM / RKSK cell)</option>
+      <option value="SUM">Progress summary (period)</option></select></div>
+    <div class="f"><label>District</label><select id="r_dist"></select></div>
+    <div class="f" id="r_blockf"><label>Block</label><select id="r_block"></select></div>
+    <div class="f"><label>From</label><input type="date" id="r_from"></div>
+    <div class="f"><label>To</label><input type="date" id="r_to"></div>
+    <button class="btn" id="r_make">Preview</button><button class="btn pri" id="r_pdf">⬇ Download PDF</button><button class="btn pri" id="r_xls" style="background:#287F53;border-color:#287F53">⬇ Download Excel</button>
+  </div>
+  <div class="filters" style="margin:10px 0 0;background:#F4F8F5;border-color:#CFE3D6">
+    <div style="font:600 13px Poppins;color:var(--navy);align-self:center;margin-right:6px">Monthly Progress Report (Word)</div>
+    <div class="f"><label>District</label><select id="mp_dist"></select></div><div class="f"><label>Month</label><select id="mp_month"></select></div>
+    <button class="btn pri" id="mp_go" style="background:#26364D;border-color:#26364D">⬇ Download pre-filled MPR</button>
+    <div style="font-size:11.5px;color:var(--mut);align-self:center;max-width:380px">Official template, filled from the logs; open in Word, complete the orange "Fill" parts and check figures before submitting.</div>
+  </div>
+  <div id="repPaper"></div>
+</section>
+
+<!-- FIELD ACTIVITY -->
+<section class="tab on" id="t_fa">
+  <div class="filters" id="gf">
+    <div class="f"><label>District</label><select id="g_dist"></select></div>
+    <div class="f"><label>From</label><input type="date" id="g_from"></div>
+    <div class="f"><label>To</label><input type="date" id="g_to"></div>
+    <div class="f"><label>Work</label><select id="g_scope"><option value="">All</option><option value="0">Government-facing</option><option value="1">Internal</option></select></div>
+    <div class="f"><label>Highlight officer</label><select id="g_off"></select></div>
+    <button class="btn ghost" id="g_reset">Reset</button>
+  </div>
+  <div class="kpis" id="k_fa"></div>
+  <div class="grid">
+    <div class="card w12"><h2>Activity volume over time</h2><div class="cap" id="cap_trend"></div><div id="c_trend"></div></div>
+    <div class="card w12"><h2>Weekly entries, every officer on one chart</h2><div class="cap">Grey = one officer · orange = team median · pick an officer above, or tap a line, to highlight</div><div id="c_lines"></div></div>
+    <div class="card w3"><h2>By district</h2><div class="cap">Where field effort is landing</div><div id="c_dist"></div></div>
+    <div class="card w3"><h2>By level</h2><div class="cap">State to community</div><div id="c_level"></div></div>
+    <div class="card w3"><h2>By status</h2><div class="cap">Output of logged activity</div><div id="c_status"></div></div>
+    <div class="card w3"><h2>Stakeholder / dept. met</h2><div class="cap">Who the work was with</div><div id="c_stake"></div></div>
+    <div class="card w12"><h2>Where each officer's entries go</h2><div class="cap">Share of each officer's entries by activity category · darker = larger share</div><div id="c_heat" style="overflow-x:auto"></div></div>
+    <div class="card w12"><h2>Officer log and data habits</h2><div class="cap">Same day = entered on the activity date · short notes = narrative under 5 words · <span class="flag">red</span> = worth a look · tap a column to sort</div>
+      <div class="tw"><table id="t_off"><thead><tr><th data-k="off">Officer</th><th data-k="n">Entries</th><th data-k="dists">Districts</th><th data-k="fac">Facility+ share</th><th data-k="same">Same day</th><th data-k="short">Short notes</th><th data-k="fu">Follow-ups raised</th><th data-k="last">Last logged</th><th>Weekly trend</th></tr></thead><tbody></tbody></table></div></div>
+  </div>
+</section>
+
+<!-- INSIGHTS -->
+<!-- DAILY UPDATES -->
+<section class="tab" id="t_du">
+  <div class="filters">
+    <div class="f"><label>Day</label><div style="display:flex;gap:4px"><button class="btn ghost" id="du_prev" title="Previous working day">‹</button><input type="date" id="du_day"><button class="btn ghost" id="du_next" title="Next working day">›</button><button class="btn ghost" id="du_latest">Latest</button></div></div>
+    <div class="f"><label>District</label><select id="du_dist"></select></div>
+    <label style="display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mut)"><input type="checkbox" id="du_pl" checked> Show block in post</label>
+    <label style="display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mut)"><input type="checkbox" id="du_sp"> Add "support needed" lines</label>
+  </div>
+  <div class="du-fresh" id="du_fresh"></div>
+  <div class="kpis" id="k_du"></div>
+  <div class="du-note"><b>After you submit in Kobo:</b> wait a few minutes until "Updated" above shows the new time, then tap <b>Share my update</b> under your name and post it in the Sashakt-Ops group. Keep an eye on your district colleagues: anyone who hasn't logged shows under "No entry yet". The state team shares one combined update from its card.</div>
+  <div id="du_ban"></div>
+  <div id="du_cards"></div>
+  <div class="du-toast" id="du_toast">Copied. Paste it in the WhatsApp group.</div>
+</section>
+<section class="tab" id="t_in"></section>
+<!-- MEETINGS & TRAININGS -->
+<section class="tab" id="t_mt">
+  <div class="filters"><div class="f"><label>District</label><select id="m_dist"></select></div><div class="f"><label>From</label><input type="date" id="m_from"></div><div class="f"><label>To</label><input type="date" id="m_to"></div></div>
+  <div class="kpis" id="k_mt"></div>
+  <div class="grid">
+    <div class="card w8"><h2>Government forums the team took part in, by month</h2><div class="cap">BLTF, block reviews, DHS / DC / CS reviews, DCAH / DTF and facility reviews · counted from activity entries since August</div><div class="legend" id="lg_forum"></div><div id="c_forum"></div></div>
+    <div class="card w4"><h2>What meetings produced</h2><div class="cap">From full meeting records (from 1 Dec)</div><div id="c_mout"></div></div>
+    <div class="card w12"><h2>Meeting records</h2><div class="cap">Recorded by the designated recorder · items raised are tracked in Follow-up items and carried to the next meeting of that forum</div><div id="t_meet"></div></div>
+    <div class="card w8"><h2>Training and capacity-building, by month</h2><div class="cap">Entries and participants reported · detailed training records (cadre, gender, letters) from 1 Dec</div><div id="c_train"></div></div>
+    <div class="card w4"><h2>Who was trained</h2><div class="cap">By cadre, from training records</div><div id="c_cadre"></div></div>
+  </div>
+</section>
+
+<!-- FOLLOW-UP ITEMS -->
+<section class="tab" id="t_fu">
+  <div class="filters">
+    <div class="f"><label>Status</label><select id="i_st"><option value="pending">Pending (open + in process)</option><option value="">All</option><option>Open</option><option>In Process</option><option>Closed</option></select></div>
+    <div class="f"><label>District</label><select id="i_dist"></select></div>
+    <div class="f"><label>Next meeting (forum)</label><select id="i_forum"></select></div>
+    <div class="f"><label>Logged by</label><select id="i_owner"></select></div>
+    <div class="f" style="flex:1;min-width:160px"><label>Search</label><input id="i_q" placeholder="Issue, block or ID"></div>
+  </div>
+  <div class="kpis" id="k_fu"></div>
+  <div class="grid">
+    <div class="card w4"><h2>Status</h2><div class="cap">Open → in process → closed</div><div id="c_ist"></div></div>
+    <div class="card w4"><h2>Open items by district</h2><div class="cap">Not yet closed</div><div id="c_idist"></div></div>
+    <div class="card w4"><h2>How long open items have been open</h2><div class="cap">Days since raised</div><div id="c_iage"></div></div>
+    <div class="card w8"><h2>Items raised and closed, by month</h2><div class="cap">Earlier tracker and integrated form together</div><div class="legend"><span><i style="background:#DD6E2C"></i>raised</span><span><i style="background:#287F53"></i>closed</span></div><div id="c_imonth"></div></div>
+    <div class="card w4"><h2>Carried to the next meeting</h2><div class="cap">Open items tagged to a forum (from 1 Dec)</div><div id="c_iforum"></div></div>
+    <div class="card w12"><h2>Item register, sorted by days open</h2><div class="cap">Shaded = open 30+ days · <b>Update</b> opens the Kobo update form; only the officer who logged an item can change it</div>
+      <div class="tw"><table id="t_items"><thead><tr><th data-k="id">ID</th><th data-k="raised">Raised</th><th data-k="district">Where</th><th data-k="issue">Issue → action</th><th data-k="role">Responsible</th><th data-k="owner">Logged by</th><th data-k="status">Status</th><th data-k="days">Days</th><th></th></tr></thead><tbody></tbody></table></div>
+      <div id="panel"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px"><b id="ptitle"></b><span><a id="pnew" target="_blank" rel="noopener" style="color:var(--acc)">Open in new tab</a> · <button class="upd" id="pclose">Close</button></span></div><iframe id="pframe" title="Kobo update form"></iframe></div></div>
+  </div>
+</section>
+
+<!-- AFHC -->
+<section class="tab" id="t_lh"></section>
+<section class="tab" id="t_af"><div id="afhc"></div></section>
+
+<!-- MAP -->
+<section class="tab" id="t_mp">
+  <div class="filters"><div class="f"><label>From</label><input type="date" id="p_from"></div><div class="f"><label>To</label><input type="date" id="p_to"></div>
+    <input type="hidden" id="p_metric" value="raw">
+    <div class="f"><label>Donut shows</label><select id="p_donut"><option value="type">Type of work</option><option value="who">Who did it (each officer / same block)</option></select></div></div>
+  <div class="kpis" id="k_mp"></div>
+  <div class="card w12" style="margin-bottom:12px"><h2>Where each district's effort goes</h2><div class="cap">One equal panel per district, so a one-officer district gets the same space as a two-officer one · hover for numbers</div><div id="c_map"></div><div class="note" id="mapsrc"></div></div>
+  <div class="card w12"><h2>Blocks with no entries</h2><div class="cap">In the selected period</div><div id="gaps" style="max-height:220px;overflow:auto"></div></div>
+</section>
+</main></div>
+<div id="tip"></div>
+<div id="dlgate" style="display:none;position:fixed;inset:0;background:rgba(38,54,77,.45);z-index:40;align-items:center;justify-content:center">
+ <div style="background:#fff;border-top:4px solid var(--acc);border-radius:10px;padding:22px;width:min(360px,92vw)">
+  <div style="font:600 16px Poppins;color:var(--navy)">Unlock downloads</div>
+  <div style="font-size:12.5px;color:var(--mut);margin:4px 0 10px">District officers can download reports for their own district and its blocks; state officers and the central team for all districts.</div>
+  <input id="dlun" type="text" placeholder="Kobo username" autocomplete="username" style="width:100%;margin-bottom:8px"><input id="dlpw" type="password" placeholder="Download key" autocomplete="off" style="width:100%">
+  <div id="dlerr" style="color:#B3261E;font-size:12px;margin-top:6px"></div>
+  <div style="display:flex;gap:8px;margin-top:12px"><button class="btn pri" id="dlgo" style="flex:1">Unlock</button><button class="btn ghost" id="dlno">Cancel</button></div></div></div>
+<script>/*D3*/</script><script>/*XLSX*/</script><script>/*PIZZIP*/</script><script>/*DOCXT*/</script><script>/*MPRTPL*/</script><script>/*SLOGO*/</script><script>/*JSPDF*/</script><script>/*H2C*/</script><script>/*CONFIG*/</script><script>/*DATA*/</script>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ss={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}}};
+const PAL=['#DD6E2C','#287F53','#2F6DB5','#E0A33A','#8E5EA2','#C2502A','#3A9DA8','#7A8B99','#B07A3B','#5B4A9E','#6B8E23','#E58BB0'];
+const LEVELS=['State','District','Block','Facility','AAM / HWC (sub-centre)','Community (village / school / AWC)'];
+const LCOL={'State':'#8E5EA2','District':'#2F6DB5','Block':'#287F53','Facility':'#DD6E2C','AAM / HWC (sub-centre)':'#E0A33A','Community (village / school / AWC)':'#C2502A'};
+const LLAB={'State':'State','District':'District','Block':'Block','Facility':'Facility','AAM / HWC (sub-centre)':'AAM / HWC','Community (village / school / AWC)':'Community'};
+const FORUM={BLTF:{lab:'BLTF / BTF',re:/BLTF|BTF/,tag:'Block - BTF / BLTF',plat:/Block Task Force/},BMR:{lab:'Block monthly review',re:/Block review|block monthly/i,tag:'Block - monthly health review',plat:/Block monthly health review/},
+ DHS:{lab:'DHS / DC / CS review',re:/DHS|DC review|CS review|Monthly CS/i,tag:'District - CS / DC / DHS review',plat:/DHS|DC \/ district|CS \/ CDMO/},DCAH:{lab:'DCAH / DTF',re:/DCAH|DTF/,tag:'District - DCAH / DTF',plat:/DCAH|District Task Force/},
+ FAC:{lab:'Facility / AFHC review',re:/AFHC monthly review|Facility-level review|facility review/i,tag:'Facility - monthly review (CHC / PHC, incl. AFHC review)',plat:/AFHC monthly review/},
+ STATE:{lab:'State review (TSU / RKSK)',re:/TSU-NHM|RKSK cell|State Core/i,tag:'State - TSU-NHM / RKSK cell review',plat:/TSU-NHM|RKSK cell|State Core|MD \/ ED/}};
+const FK=Object.keys(FORUM),FCOL={BLTF:'#287F53',BMR:'#3A9DA8',DHS:'#2F6DB5',DCAH:'#8E5EA2',FAC:'#DD6E2C',STATE:'#7A8B99'};
+const fmt=s=>s?new Date(s+'T00:00:00').toLocaleDateString('en-GB',{day:'2-digit',month:'short'}):'',fmtY=s=>s?new Date(s+'T00:00:00').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):'';
+const pct=(n,t)=>t?Math.round(100*n/t)+'%':'–',CUT='2026-12-01';
+const tip=$('tip');function sT(e,h){tip.innerHTML=h;tip.style.display='block';tip.style.left=Math.min(e.clientX+12,innerWidth-310)+'px';tip.style.top=(e.clientY+12)+'px'}function hT(){tip.style.display='none'}
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function decrypt(enc,pw){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+ const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(enc.salt),iterations:enc.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+ return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(enc.iv)},key,b64(enc.ct))));}
+let D,A,I,M,T,G;
+async function open(pw){$('pwerr').textContent='';try{D=await decrypt(window.DASH.enc.all,pw)}catch(e){$('pwerr').textContent='Wrong passphrase.';return}
+ ss.set('sk3',pw);G=window.DASH.geo;$('gate').style.display='none';$('app').style.display='block';init()}
+let DLS=null;
+async function needDL(cb){if(DLS){cb();return}const g=$('dlgate');g.style.display='flex';$('dlerr').textContent='';$('dlpw').value='';setTimeout(()=>$('dlun').focus(),50);
+ $('dlno').onclick=()=>{g.style.display='none'};
+ const go=async()=>{if(!$('dlun').value.trim()){$('dlerr').textContent='Enter your Kobo username.';return}let sc=null;for(const tk of window.DASH.dl){try{sc=(await decrypt(tk,$('dlpw').value)).scope;break}catch(e){}}
+  if(!sc){$('dlerr').textContent='Download key not recognised.';return}DLS=sc;USER=$('dlun').value.trim();g.style.display='none';restrictDL();cb()};
+ $('dlgo').onclick=go;$('dlpw').onkeydown=e=>{if(e.key==='Enter')go()}}
+function restrictDL(){if(DLS!=='all'){$('r_dist').innerHTML=`<option>${esc(DLS)}</option>`;$('mp_dist').innerHTML=`<option>${esc(DLS)}</option>`;[...$('r_type').options].forEach(o=>{if(o.value==='STATE')o.remove()});fillBlocks()}
+ $('dlbadge').innerHTML=`Downloads: <b>${esc(USER)}</b> · ${DLS==='all'?'all districts':esc(DLS)+' only'}`;$('dlbadge').style.background='#E3F2EA'}
+let USER='';
+if(window.SASHAKT_LOGO)document.addEventListener('DOMContentLoaded',()=>{});
+function init(){const L=D.L;if(window.SASHAKT_LOGO){$('slogo').innerHTML=`<img src="${window.SASHAKT_LOGO}" alt="Sashakt" style="height:46px;margin-left:10px;border-left:1px solid var(--line);padding-left:10px">`}
+ A=D.acts.map((a,i)=>({i,date:a[0],off:L.o[a[1]],dist:L.di[a[2]],block:L.b[a[3]],level:L.l[a[4]],cat:L.c[a[5]],status:L.s[a[6]],st:a[7].map(x=>L.st[x]),subs:a[8].map(x=>L.sub[x]),
+  isNew:a[9],lag:a[10],internal:a[11],issue:a[12],nfi:a[13],media:a[14],letter:a[15],mrec:a[16],trec:a[17],words:a[18],qty:a[19],unit:L.u[a[20]],odisha:a[21],narr:a[22]||'',support:a[23]||''}));
+ I=D.items;M=D.meetings;T=D.trainings;
+ const ds=[...new Set(A.map(a=>a.dist))].filter(x=>x&&x!=='Not given').sort(),dopt='<option value="">All districts</option>'+ds.map(x=>`<option>${esc(x)}</option>`).join('');
+ ['g_dist','m_dist','i_dist'].forEach(id=>$(id).innerHTML=dopt);$('r_dist').innerHTML=ds.filter(x=>!/State/.test(x)).map(x=>`<option>${esc(x)}</option>`).join('');
+ const offs=[...new Set(A.map(a=>a.off))].sort();$('g_off').innerHTML='<option value="">None</option>'+offs.map(o=>`<option>${esc(o)}</option>`).join('');
+ $('i_owner').innerHTML='<option value="">All officers</option>'+[...new Set(I.map(i=>i.owner))].filter(Boolean).sort().map(o=>`<option>${esc(o)}</option>`).join('');
+ $('i_forum').innerHTML='<option value="">Any</option>'+FK.map(k=>`<option value="${k}">${FORUM[k].lab}</option>`).join('');
+ const op=I.filter(i=>i.status!=='Closed').length;
+ $('meta').innerHTML=`<span id="dlbadge" style="background:#FDF1E8;padding:1px 8px;border-radius:10px">Downloads locked</span><span>Coverage <b>${fmtY(D.meta.from)} – ${fmtY(D.meta.to)}</b></span><span>Activities <b>${A.length}</b></span><span>Open follow-ups <b>${op}</b></span><span>Meetings recorded <b>${M.length}</b></span><span>Integrated form from <b>1 Dec</b></span>`;
+ document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.id==='t_'+b.dataset.t));render()});
+ ['g_dist','g_from','g_to','g_scope','g_off','m_dist','m_from','m_to','i_st','i_dist','i_forum','i_owner','p_from','p_to','p_metric','p_donut'].forEach(id=>$(id).onchange=render);$('i_q').oninput=render;
+ $('g_reset').onclick=()=>{['g_dist','g_from','g_to','g_scope','g_off'].forEach(id=>$(id).value='');render()};
+ $('t_items').querySelector('tbody').onclick=e=>{const b=e.target.closest('button[data-id]');if(b)openForm(b.dataset.id)};$('pclose').onclick=()=>{$('panel').style.display='none';$('pframe').src='about:blank'};
+ sortable('t_off');sortable('t_items');initRep();render();addEventListener('resize',()=>{clearTimeout(window._r);window._r=setTimeout(render,180)})}
+const tab=()=>document.querySelector('#nav .on').dataset.t;
+function render(){({fa,du,in:ins,mt,fu,lh,af,mp})[tab()]()}
+const W=el=>Math.max(260,el.clientWidth||300);
+function cnt(arr,f){const m=new Map();arr.forEach(a=>{let k=f(a);(Array.isArray(k)?k:[k]).forEach(x=>{if(x==null||x==='')return;m.set(x,(m.get(x)||0)+1)})});return [...m].map(([k,v])=>({k,v})).sort((a,b)=>b.v-a.v)}
+function hbar(el,data,o={}){const w=W(el),L=Math.min(o.L||170,w*.46),bh=o.bh||17,g=5,h=data.length*(bh+g)+4,max=Math.max(1,...data.map(d=>d.v)),x=d3.scaleLinear([0,max],[0,w-L-44]),mc=Math.floor((L-6)/6.6);
+ if(!data.length){el.innerHTML='<div class="empty">No data in this selection</div>';return}
+ const s=d3.select(el).html('').append('svg').attr('width',w).attr('height',h),gg=s.selectAll('g').data(data).join('g').attr('transform',(d,i)=>`translate(0,${i*(bh+g)})`);
+ gg.append('text').attr('x',L-6).attr('y',bh/2+4).attr('text-anchor','end').text(d=>d.k.length>mc?d.k.slice(0,mc-1)+'…':d.k).append('title').text(d=>d.k);
+ gg.append('rect').attr('x',L).attr('width',d=>Math.max(1,x(d.v))).attr('height',bh).attr('rx',2).attr('fill',(d,i)=>d.c||o.c||PAL[i%PAL.length]);
+ gg.append('text').attr('class','vl').attr('x',d=>L+x(d.v)+5).attr('y',bh/2+4).text(d=>o.fmt?o.fmt(d.v):d.v)}
+function donut(el,data,o={}){const w=W(el),h=o.h||200,r=Math.min(w,h)/2-6,s=d3.select(el).html('').append('svg').attr('width',w).attr('height',h+(o.leg===false?0:Math.ceil(data.length/2)*16+4));
+ if(!data.length||!d3.sum(data,d=>d.v)){el.innerHTML='<div class="empty">No data yet</div>';return}
+ const g=s.append('g').attr('transform',`translate(${w/2},${h/2})`),pie=d3.pie().value(d=>d.v).sort(null),arc=d3.arc().innerRadius(r*.55).outerRadius(r);
+ const tot=d3.sum(data,d=>d.v);
+ g.selectAll('path').data(pie(data)).join('path').attr('d',arc).attr('fill',d=>d.data.c).attr('stroke','#fff').attr('stroke-width',2).on('mousemove',(e,d)=>sT(e,`${esc(d.data.k)}: ${d.data.v} (${pct(d.data.v,tot)})`)).on('mouseleave',hT);
+ g.selectAll('text').data(pie(data)).join('text').attr('transform',d=>`translate(${arc.centroid(d)})`).attr('text-anchor','middle').attr('dy','.35em').style('fill','#fff').style('font-weight','700').text(d=>d.endAngle-d.startAngle>.28?d.data.v:'');
+ g.append('text').attr('text-anchor','middle').attr('dy','.3em').style('font','600 16px Poppins').style('fill','#26364D').text(o.center??tot);
+ if(o.leg!==false){const lg=s.append('g').attr('transform',`translate(4,${h+6})`);data.forEach((d,i)=>{const gx=lg.append('g').attr('transform',`translate(${(i%2)*(w/2)},${Math.floor(i/2)*16})`);gx.append('circle').attr('r',4.5).attr('cx',5).attr('cy',-4).attr('fill',d.c);gx.append('text').attr('x',13).text(`${d.k} (${d.v})`)})}}
+function vbars(el,data,o={}){const w=W(el),h=o.h||190,m={l:30,r:8,t:16,b:o.rot?52:22},x=d3.scaleBand(data.map(d=>d.k),[m.l,w-m.r]).padding(.25),y=d3.scaleLinear([0,Math.max(1,...data.map(d=>d.v))*1.1],[h-m.b,m.t]);
+ const s=d3.select(el).html('').append('svg').attr('width',w).attr('height',h);if(!data.length){el.innerHTML='<div class="empty">No data</div>';return}
+ s.append('g').attr('class','gl').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(w-m.l-m.r)).tickFormat(''));
+ s.append('g').attr('class','ax').attr('transform',`translate(0,${h-m.b})`).call(d3.axisBottom(x)).selectAll('text').attr('transform',o.rot?'rotate(-30)':null).style('text-anchor',o.rot?'end':'middle').text(d=>d.length>22?d.slice(0,21)+'…':d);
+ s.selectAll('rect.b').data(data).join('rect').attr('x',d=>x(d.k)).attr('width',x.bandwidth()).attr('y',d=>y(d.v)).attr('height',d=>y(0)-y(d.v)).attr('rx',2).attr('fill',(d,i)=>d.c||o.c||PAL[i%PAL.length]);
+ s.selectAll('text.v').data(data).join('text').attr('class','vl').attr('x',d=>x(d.k)+x.bandwidth()/2).attr('y',d=>y(d.v)-4).attr('text-anchor','middle').text(d=>d.v)}
+function weekOf(s){const d=new Date(s+'T00:00:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return d.toISOString().slice(0,10)}
+function kpis(id,arr){$(id).innerHTML=arr.map(k=>`<div class="kpi">${k.p?`<div class="p">${k.p}</div>`:''}<div class="l">${k.l}</div><div class="v">${k.v}</div><div class="s">${k.s||''}</div></div>`).join('')}
+// ===== FIELD ACTIVITY =====
+function FA(){const d=$('g_dist').value,f=$('g_from').value,t=$('g_to').value,s=$('g_scope').value;return A.filter(a=>(!d||a.dist===d)&&(!f||a.date>=f)&&(!t||a.date<=t)&&(s===''||a.internal===+s))}
+function fa(){const X=FA(),days=new Set(X.map(a=>a.date)).size,fu=d3.sum(X,a=>a.issue+a.nfi);
+ kpis('k_fa',[{l:'Activities',v:X.length,s:`of ${A.length} total`},{l:'Avg. per day',v:(X.length/Math.max(1,days)).toFixed(1),s:`over ${days} logged days`},{l:'Active officers',v:new Set(X.map(a=>a.off)).size,s:'in this selection'},
+  {l:'Districts touched',v:new Set(X.map(a=>a.dist).filter(x=>x!=='Not given'&&!/State/.test(x))).size,s:'of 6 districts'},{l:'Follow-ups raised',v:fu,p:pct(X.filter(a=>a.issue||a.nfi).length,X.length),s:'issues flagged + items'},{l:'Logged same day',v:pct(X.filter(a=>a.lag<=0).length,X.length),s:'fresher data'}]);
+ // trend
+ const el=$('c_trend'),w=W(el),h=210,m={l:34,r:14,t:18,b:30},mx=d3.max(X,a=>a.date);if(!mx){el.innerHTML='<div class="empty">No entries</div>';return}
+ const lw=weekOf(mx),endLW=new Date(lw);endLW.setDate(endLW.getDate()+6);const partial=endLW.toISOString().slice(0,10)>mx;
+ const wk=d3.rollups(X,v=>v.length,a=>weekOf(a.date)).map(([k,v])=>({k,d:new Date(k),v,nw:new Date(k).getTime()+6*864e5>=new Date(CUT).getTime()})).sort((a,b)=>a.d-b.d);
+ $('cap_trend').innerHTML=`Entries per week · <span style="color:#287F53">●</span> earlier form <span style="color:#DD6E2C">●</span> integrated form (from 1 Dec)${partial?' · last week so far':''}`;
+ const x=d3.scaleTime(d3.extent(wk,d=>d.d),[m.l,w-m.r]),y=d3.scaleLinear([0,d3.max(wk,d=>d.v)*1.18],[h-m.b,m.t]),s=d3.select(el).html('').append('svg').attr('width',w).attr('height',h);
+ s.append('g').attr('class','gl').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(w-m.l-m.r)).tickFormat(''));
+ s.append('g').attr('class','ax').attr('transform',`translate(0,${h-m.b})`).call(d3.axisBottom(x).ticks(Math.min(10,w/85)).tickFormat(d3.timeFormat('%d %b')));s.append('g').attr('class','ax').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4));
+ s.append('path').datum(wk).attr('fill','rgba(40,127,83,.09)').attr('d',d3.area(d=>x(d.d),y(0),d=>y(d.v)).curve(d3.curveMonotoneX));
+ for(let i=1;i<wk.length;i++){s.append('path').datum([wk[i-1],wk[i]]).attr('fill','none').attr('stroke',wk[i].nw?'#DD6E2C':'#287F53').attr('stroke-width',2.4).attr('stroke-dasharray',partial&&i===wk.length-1?'4 3':null).attr('d',d3.line(d=>x(d.d),d=>y(d.v)).curve(d3.curveMonotoneX))}
+ s.selectAll('circle').data(wk).join('circle').attr('cx',d=>x(d.d)).attr('cy',d=>y(d.v)).attr('r',3.6).attr('fill',d=>d.nw?'#DD6E2C':'#287F53').on('mousemove',(e,d)=>sT(e,`week of ${fmt(d.k)}: <b>${d.v}</b> entries`)).on('mouseleave',hT);
+ s.selectAll('text.v').data(wk).join('text').attr('class','vl').attr('x',d=>x(d.d)).attr('y',d=>y(d.v)-7).attr('text-anchor','middle').style('font-size','10.5px').text(d=>d.v);
+ // officer lines
+ officerLines(X);
+ hbar($('c_dist'),cnt(X,a=>a.dist==='Not given'?null:a.dist.replace('State-Level (All Districts)','State level')),{L:110});
+ donut($('c_level'),LEVELS.map(l=>({k:LLAB[l],v:X.filter(a=>a.level===l).length,c:LCOL[l]})).filter(d=>d.v),{h:170});
+ hbar($('c_status'),cnt(X,a=>a.status==='Not given'?null:a.status.replace('Letter / order issued by government','Letter / order issued').replace('Report / letter submitted by Sashakt','Report submitted')),{L:110,c:'#E0A33A'});
+ hbar($('c_stake'),cnt(X,a=>a.st).slice(0,8),{L:100,c:'#2F6DB5'});
+ heat(X);offTable(X)}
+function officerLines(X){const el=$('c_lines'),w=W(el),h=280,m={l:30,r:96,t:10,b:24},mx=d3.max(X,a=>a.date);if(!mx){el.innerHTML='';return}
+ const lw=weekOf(mx),e=new Date(lw);e.setDate(e.getDate()+6);const weeks=[...new Set(X.map(a=>weekOf(a.date)))].filter(k=>!(k===lw&&e.toISOString().slice(0,10)>mx)).sort();
+ const offs=[...new Set(X.map(a=>a.off))],by=offs.map(o=>{const c=d3.rollup(X.filter(a=>a.off===o),v=>v.length,a=>weekOf(a.date));return {o,p:weeks.map(k=>({d:new Date(k),v:c.get(k)||0}))}});
+ const med=weeks.map((k,i)=>({d:new Date(k),v:d3.median(by,b=>b.p[i].v)}));
+ const x=d3.scaleTime(d3.extent(weeks,k=>new Date(k)),[m.l,w-m.r]),y=d3.scaleLinear([0,d3.max(by,b=>d3.max(b.p,p=>p.v))||1],[h-m.b,m.t]),ln=d3.line(p=>x(p.d),p=>y(p.v)).curve(d3.curveMonotoneX),hl=$('g_off').value;
+ const s=d3.select(el).html('').append('svg').attr('width',w).attr('height',h);
+ s.append('g').attr('class','gl').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(w-m.l-m.r)).tickFormat(''));
+ s.append('g').attr('class','ax').attr('transform',`translate(0,${h-m.b})`).call(d3.axisBottom(x).ticks(Math.min(10,w/85)).tickFormat(d3.timeFormat('%d %b')));s.append('g').attr('class','ax').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5));
+ by.forEach(b=>s.append('path').datum(b.p).attr('fill','none').attr('stroke',hl===b.o?'#2F6DB5':'#C9C3BB').attr('stroke-width',hl===b.o?3:1.2).attr('opacity',hl&&hl!==b.o?.5:.9).attr('d',ln).style('cursor','pointer')
+  .on('mousemove',e=>sT(e,esc(b.o))).on('mouseleave',hT).on('click',()=>{$('g_off').value=hl===b.o?'':b.o;render()}));
+ s.append('path').datum(med).attr('fill','none').attr('stroke','#DD6E2C').attr('stroke-width',2.6).attr('d',ln);
+ const lm=med[med.length-1];if(lm)s.append('text').attr('x',w-m.r+5).attr('y',y(lm.v)+4).style('fill','#DD6E2C').style('font-weight','700').text('team median');
+ if(hl){const b=by.find(b=>b.o===hl);if(b){const l=b.p[b.p.length-1];s.append('text').attr('x',w-m.r+5).attr('y',y(l.v)+16).style('fill','#2F6DB5').style('font-weight','700').text(hl.split(' ')[0])}}}
+function heat(X){const el=$('c_heat'),offs=[...new Set(X.map(a=>a.off))].sort(),cats=cnt(X,a=>a.cat==='Not given'?null:a.cat).slice(0,14).map(c=>c.k);
+ const cw=Math.max(44,Math.min(70,(W(el)-150)/cats.length)),ch=24,L=150,T=108,w=L+cats.length*cw+4,h=T+offs.length*ch+4;
+ const s=d3.select(el).html('').append('svg').attr('width',w).attr('height',h),col=d3.scaleSequential([0,.5],d3.interpolateRgb('#FFFFFF','#DD6E2C')).clamp(true);
+ cats.forEach((c,j)=>s.append('text').attr('transform',`translate(${L+j*cw+cw/2},${T-6}) rotate(-40)`).text(c.length>22?c.slice(0,21)+'…':c).append('title').text(c));
+ offs.forEach((o,i)=>{const v=X.filter(a=>a.off===o),n=v.length;s.append('text').attr('x',L-6).attr('y',T+i*ch+ch/2+4).attr('text-anchor','end').text(o);
+  cats.forEach((c,j)=>{const k=v.filter(a=>a.cat===c).length,sh=n?k/n:0;s.append('rect').attr('x',L+j*cw+1).attr('y',T+i*ch+1).attr('width',cw-2).attr('height',ch-2).attr('rx',3).attr('fill',col(sh)).attr('stroke','#F0ECE6')
+   .on('mousemove',e=>sT(e,`${esc(o)} · ${esc(c)}<br>${k} entries (${pct(k,n)} of theirs)`)).on('mouseleave',hT);
+   if(k)s.append('text').attr('x',L+j*cw+cw/2).attr('y',T+i*ch+ch/2+4).attr('text-anchor','middle').style('font-size','10.5px').style('fill',sh>.3?'#fff':'#5E5853').text(Math.round(sh*100)+'%')})})}
+const TB={};function sortable(id){$(id).querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{const t=TB[id];if(!t)return;t.dir=t.key===th.dataset.k?-t.dir:-1;t.key=th.dataset.k;draw(id)})}
+function table(id,rows,fn,key){const p=TB[id];TB[id]={rows,fn,key:p?p.key:key,dir:p?p.dir:-1};draw(id)}
+function draw(id){const t=TB[id],r=[...t.rows].sort((a,b)=>{const x=a[t.key],y=b[t.key];return (typeof x==='number'&&typeof y==='number'?x-y:String(x??'').localeCompare(String(y??'')))*t.dir});
+ $(id).querySelector('tbody').innerHTML=r.length?r.slice(0,700).map(t.fn).join(''):'<tr><td colspan="9"><div class="empty">No rows</div></td></tr>'}
+function spark(v){const w=110,h=22,m=Math.max(1,...v),n=v.length;if(n<2)return '';const p=v.map((x,i)=>`${(i/(n-1)*w).toFixed(1)},${(h-2-x/m*(h-4)).toFixed(1)}`).join(' ');return `<svg width="${w}" height="${h}"><polyline fill="none" stroke="#287F53" stroke-width="1.4" points="${p}"/><circle cx="${w}" cy="${(h-2-v[n-1]/m*(h-4)).toFixed(1)}" r="2.6" fill="#DD6E2C"/></svg>`}
+function offTable(X){const wk=[...new Set(X.map(a=>weekOf(a.date)))].sort();
+ const rows=[...new Set(X.map(a=>a.off))].map(o=>{const v=X.filter(a=>a.off===o),c=d3.rollup(v,x=>x.length,a=>weekOf(a.date));
+  return {off:o,n:v.length,nn:v.filter(a=>a.isNew).length,dists:new Set(v.map(a=>a.dist)).size,fac:Math.round(100*v.filter(a=>/Facility|AAM|Community/.test(a.level)).length/v.length),same:Math.round(100*v.filter(a=>a.lag<=0).length/v.length),
+   short:Math.round(100*v.filter(a=>a.words<5).length/v.length),fu:d3.sum(v,a=>a.issue+a.nfi),last:d3.max(v,a=>a.date),sp:wk.map(k=>c.get(k)||0)}});
+ table('t_off',rows,r=>`<tr><td><b>${esc(r.off)}</b></td><td>${r.n}${r.nn?` <span style="color:var(--acc);font-size:11.5px">(${r.nn} new form)</span>`:''}</td><td>${r.dists}</td><td>${r.fac}%</td>
+  <td class="${r.same<60?'flag':''}">${r.same}%</td><td class="${r.short>25?'flag':''}">${r.short}%</td><td>${r.fu}</td><td>${fmt(r.last)}</td><td>${spark(r.sp)}</td></tr>`,'n')}
+// ===== MEETINGS & TRAININGS =====
+function MF(){const d=$('m_dist').value,f=$('m_from').value,t=$('m_to').value;return x=>(!d||x.dist===d||x.district===d)&&(!f||x.date>=f)&&(!t||x.date<=t)}
+const forumOf=a=>{for(const k of FK){if(a.subs.some(s=>FORUM[k].re.test(s)))return k}return null};
+function mt(){const ok=MF(),X=A.filter(ok),Mx=M.filter(ok),Tx=T.filter(ok),fx=X.filter(a=>forumOf(a));
+ const trn=X.filter(a=>/Capacity building|Workforce/.test(a.cat)),ppl=d3.sum(trn.filter(a=>/Participant/i.test(a.unit||'')),a=>a.qty);
+ const itemsFromMeet=d3.sum(Mx,m=>m.items.length);
+ kpis('k_mt',[{l:'Forum activities',v:fx.length,s:'BLTF, reviews, DCAH, DHS…'},{l:'Meetings fully recorded',v:Mx.length,s:'chair, attendance, outcome'},{l:'People in recorded meetings',v:d3.sum(Mx,m=>m.participants),s:'total participants'},
+  {l:'Items raised in meetings',v:itemsFromMeet,s:'carried to next meeting'},{l:'Training entries',v:trn.length,s:`${Math.round(ppl)} participants reported`},{l:'Letters / orders',v:d3.sum(X,a=>a.letter),s:'issued or recorded'}]);
+ // forum by month stacked
+ const months=[...new Set(X.map(a=>a.date.slice(0,7)))].sort(),rows=months.map(mo=>{const r={mo};FK.forEach(k=>r[k]=fx.filter(a=>a.date.slice(0,7)===mo&&forumOf(a)===k).length);return r});
+ $('lg_forum').innerHTML=FK.map(k=>`<span><i style="background:${FCOL[k]}"></i>${FORUM[k].lab}</span>`).join('');
+ const el=$('c_forum'),w=W(el),h=230,m={l:30,r:8,t:16,b:22},x=d3.scaleBand(months,[m.l,w-m.r]).padding(.28),st=d3.stack().keys(FK)(rows),y=d3.scaleLinear([0,(d3.max(rows,r=>d3.sum(FK,k=>r[k]))||1)*1.12],[h-m.b,m.t]);
+ const s=d3.select(el).html('').append('svg').attr('width',w).attr('height',h);s.append('g').attr('class','gl').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(w-m.l-m.r)).tickFormat(''));
+ s.append('g').attr('class','ax').attr('transform',`translate(0,${h-m.b})`).call(d3.axisBottom(x).tickFormat(v=>new Date(v+'-01').toLocaleString('en-GB',{month:'short'})+(v>=CUT.slice(0,7)?' ●':'')));
+ st.forEach(l=>s.append('g').attr('fill',FCOL[l.key]).selectAll('rect').data(l).join('rect').attr('x',(d,i)=>x(months[i])).attr('width',x.bandwidth()).attr('y',d=>y(d[1])).attr('height',d=>y(d[0])-y(d[1])).on('mousemove',(e,d)=>sT(e,`${FORUM[l.key].lab}: ${d[1]-d[0]}`)).on('mouseleave',hT));
+ s.selectAll('text.v').data(rows).join('text').attr('class','vl').attr('x',r=>x(r.mo)+x.bandwidth()/2).attr('y',r=>y(d3.sum(FK,k=>r[k]))-4).attr('text-anchor','middle').text(r=>d3.sum(FK,k=>r[k])||'');
+ const outc=[{k:'Follow-up items raised',v:itemsFromMeet,c:'#DD6E2C'},{k:'Letters / orders',v:Mx.filter(m=>m.letter).length,c:'#2F6DB5'},{k:'Earlier items reviewed',v:d3.sum(Mx,m=>m.prev),c:'#287F53'},{k:'Outcome recorded',v:Mx.filter(m=>m.outcome).length,c:'#8E5EA2'}];
+ hbar($('c_mout'),outc,{L:170});
+ $('t_meet').innerHTML=Mx.length?`<div class="tw"><table><thead><tr><th>Date</th><th>Forum / platform</th><th>Where</th><th>Chair</th><th>People</th><th>Outcome</th><th>Items</th><th>Recorded by</th></tr></thead><tbody>${Mx.sort((a,b)=>b.date.localeCompare(a.date)).map(m=>`<tr><td style="white-space:nowrap">${fmt(m.date)}</td><td>${esc(m.platform)}${m.depts.length?'<br>'+m.depts.map(d=>`<span class="tag">${esc(d)}</span>`).join(''):''}</td><td>${esc(m.block||'')}${m.block?', ':''}${esc(m.district)}</td><td>${esc(m.chair||'')}</td><td>${m.participants||''}</td><td>${esc(m.outcome||'')}</td><td>${m.items.length||''}</td><td>${esc(m.officer)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No meeting records in this period. Records start from 1 Dec.</div>';
+ // training by month: entries + participants
+ const tm=months.map(mo=>({k:new Date(mo+'-01').toLocaleString('en-GB',{month:'short'}),v:trn.filter(a=>a.date.slice(0,7)===mo).length,p:Math.round(d3.sum(trn.filter(a=>a.date.slice(0,7)===mo&&/Participant/i.test(a.unit||'')),a=>a.qty))}));
+ vbars($('c_train'),tm.map(d=>({k:d.k,v:d.v,c:'#287F53'})),{h:200});
+ d3.select('#c_train').append('div').attr('class','note').html('Participants reported: '+tm.map(d=>`${d.k} <b>${d.p}</b>`).join(' · '));
+ const cad={};Tx.forEach(t=>Object.entries(t.cadres).forEach(([k,v])=>cad[k]=(cad[k]||0)+v));
+ const ca=Object.entries(cad).map(([k,v])=>({k,v})).sort((a,b)=>b.v-a.v);
+ if(ca.length)hbar($('c_cadre'),ca,{L:150,c:'#2F6DB5'});else $('c_cadre').innerHTML='<div class="empty">Cadre-wise numbers appear here as training records come in (from the recorder of each training).</div>'}
+// ===== FOLLOW-UP ITEMS =====
+const TODAY=new Date(),days=i=>{const e=i.status==='Closed'&&i.closed_on?new Date(i.closed_on):TODAY;return i.raised?Math.max(0,Math.round((e-new Date(i.raised))/864e5)):0};
+const forumsOf=i=>FK.filter(k=>(i.forums||[]).includes(FORUM[k].tag));
+function IF(){const s=$('i_st').value,d=$('i_dist').value,f=$('i_forum').value,o=$('i_owner').value,q=$('i_q').value.trim().toLowerCase();
+ return I.filter(i=>(s===''||(s==='pending'?i.status!=='Closed':i.status===s))&&(!d||i.district===d)&&(!f||forumsOf(i).includes(f))&&(!o||i.owner===o)&&(!q||[i.id,i.issue,i.block,i.action].join(' ').toLowerCase().includes(q)))}
+function fu(){const all=I.filter(i=>{const d=$('i_dist').value,o=$('i_owner').value;return (!d||i.district===d)&&(!o||i.owner===o)}),op=all.filter(i=>i.status!=='Closed'),cl=all.filter(i=>i.status==='Closed'),od=op.filter(i=>days(i)>=30);
+ const cd=cl.map(days).sort((a,b)=>a-b);
+ kpis('k_fu',[{l:'Items',v:all.length,s:`${all.filter(i=>i.src==='new').length} from the integrated form`},{l:'Open / in process',v:op.length,p:pct(op.length,all.length),s:'not yet closed'},{l:'Closed',v:cl.length,p:pct(cl.length,all.length),s:'resolved'},
+  {l:'Overdue 30+ days',v:od.length,p:pct(od.length,op.length),s:`of ${op.length} open`},{l:'Median days to close',v:cd.length?cd[cd.length>>1]:'–',s:'closed items'},{l:'Due in next 7 days',v:op.filter(i=>i.due&&(new Date(i.due)-TODAY)/864e5<=7).length,s:'items with due dates'}]);
+ donut($('c_ist'),[['Open','#C2502A'],['In Process','#E0A33A'],['Closed','#287F53']].map(([k,c])=>({k,v:all.filter(i=>i.status===k).length,c})),{h:170});
+ hbar($('c_idist'),cnt(op,i=>(i.district||'').replace('State-Level (All Districts)','State level')),{L:110});
+ const bins=[['0–30',0,30,'#F2C14E'],['31–60',31,60,'#E9A06F'],['61–90',61,90,'#DD6E2C'],['90+',91,1e9,'#A23B2A']];vbars($('c_iage'),bins.map(([k,a,b,c])=>({k,v:op.filter(i=>{const d=days(i);return d>=a&&d<=b}).length,c})),{h:190});
+ const ms=[...new Set(all.map(i=>(i.raised||'').slice(0,7)).filter(Boolean))].sort(),mr=ms.map(m=>({m,r:all.filter(i=>(i.raised||'').slice(0,7)===m).length,c:all.filter(i=>(i.closed_on||'').slice(0,7)===m).length}));
+ const el=$('c_imonth'),w=W(el),h=200,mm={l:30,r:8,t:16,b:22},x0=d3.scaleBand(ms,[mm.l,w-mm.r]).padding(.2),x1=d3.scaleBand(['r','c'],[0,x0.bandwidth()]).padding(.08),y=d3.scaleLinear([0,(d3.max(mr,d=>Math.max(d.r,d.c))||1)*1.12],[h-mm.b,mm.t]);
+ const s=d3.select(el).html('').append('svg').attr('width',w).attr('height',h);s.append('g').attr('class','gl').attr('transform',`translate(${mm.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(w-mm.l-mm.r)).tickFormat(''));
+ s.append('g').attr('class','ax').attr('transform',`translate(0,${h-mm.b})`).call(d3.axisBottom(x0).tickFormat(v=>new Date(v+'-01').toLocaleString('en-GB',{month:'short'})));
+ mr.forEach(d=>[['r','#DD6E2C'],['c','#287F53']].forEach(([k,c])=>{const v=d[k];s.append('rect').attr('x',x0(d.m)+x1(k)).attr('width',x1.bandwidth()).attr('y',y(v)).attr('height',y(0)-y(v)).attr('rx',2).attr('fill',c);
+  if(v)s.append('text').attr('class','vl').attr('x',x0(d.m)+x1(k)+x1.bandwidth()/2).attr('y',y(v)-3).attr('text-anchor','middle').style('font-size','10.5px').text(v)}));
+ hbar($('c_iforum'),FK.map(k=>({k:FORUM[k].lab,v:op.filter(i=>forumsOf(i).includes(k)).length,c:FCOL[k]})).filter(d=>d.v),{L:150});
+ if(!op.some(i=>forumsOf(i).length))$('c_iforum').innerHTML='<div class="empty">No open items tagged to a forum yet</div>';
+ const X=IF().map(i=>({...i,days:days(i)}));
+ table('t_items',X,i=>`<tr class="${i.status!=='Closed'&&i.days>=30?'od':''}"><td style="font-size:11.5px;white-space:nowrap"><b>${esc(i.id.replace(/^LOG-(\d{8})-\d{6}-/,'LOG-$1-'))}</b><br><span class="tag">${esc((i.type||'').split(' ')[0])}</span></td>
+  <td style="white-space:nowrap">${fmt(i.raised)}</td><td>${esc(i.district||'')}<br><span style="color:var(--mut)">${esc(i.block||'')}</span></td>
+  <td>${esc(i.issue)}${i.action?`<br><span style="color:var(--mut)">→ ${esc(i.action)}</span>`:''}${forumsOf(i).length||i.due?'<br>':''}${forumsOf(i).map(k=>`<span class="tag f">next: ${FORUM[k].lab}</span>`).join('')}${i.due?`<span class="tag">due ${fmt(i.due)}${i.priority?' · '+esc(i.priority):''}</span>`:''}</td>
+  <td>${esc(i.role||'')}</td><td>${esc(i.owner||'')}</td><td><span class="badge b-${String(i.status).replace(/\s/g,'')}">${esc(i.status)}</span></td><td>${i.days}</td><td><button class="upd" data-id="${esc(i.id)}">Update</button></td></tr>`,'days')}
+function openForm(id){const it=I.find(i=>i.id===id),C=window.SASHAKT_CONFIG||{},r=(C.FORM_ROOT&&!/^PASTE/.test(C.FORM_ROOT))?C.FORM_ROOT:'data';
+ const url=(C.UPDATE_FORM_URL||'#')+'?'+`d[/${r}/item_id]=${encodeURIComponent(id)}&d[/${r}/item_issue]=${encodeURIComponent((it.issue||'').slice(0,180))}`;
+ $('ptitle').textContent='Update '+id+' (logged by '+it.owner+')';$('pnew').href=url;$('pframe').src=url;$('panel').style.display='block';$('panel').scrollIntoView({behavior:'smooth'})}
+// ===== AFHC =====
+function af(){const el=$('afhc');if(!D.afhc){el.innerHTML=`<div class="card w12" style="grid-column:span 12"><h2>AFHC readiness</h2><div class="cap">State overview · district deep-dive · facility fact sheet · progress over time</div>
+ <div class="empty">The AFHC page is set up to read the checklist data (earlier rounds from the AFHC monitoring sheet, new rounds from the AFHC checklist in the integrated Kobo form).<br><br>Waiting for the AFHC monitoring sheet to be loaded.</div></div>`;return}
+ renderAFHC(el)}
+/*AFHCJS*/
+/*INSJS*/
+/*LHJS*/
+/*MAPJS*/
+/*DUJS*/
+/*REPJS*/
+// ===== PDF REPORTS =====
+function initRep(){$('openRep').onclick=()=>needDL(()=>{$('rep').style.display='block';const t=new Date(D.meta.to),f=new Date(t);f.setDate(f.getDate()-29);$('r_to').value=D.meta.to;$('r_from').value=f.toISOString().slice(0,10);fillBlocks();makeRep();$('rep').scrollIntoView({behavior:'smooth'})});
+ $('closeRep').onclick=()=>$('rep').style.display='none';['r_type','r_dist'].forEach(id=>$(id).onchange=()=>{fillBlocks();makeRep()});['r_block','r_from','r_to'].forEach(id=>$(id).onchange=makeRep);
+ $('r_make').onclick=makeRep;$('r_pdf').onclick=downloadPDF;$('r_xls').onclick=downloadXLS;initMPR()}
+function fillBlocks(){const t=$('r_type').value,d=$('r_dist').value,blk=['BLTF','BMR','FAC'].includes(t);$('r_blockf').style.display=blk?'flex':'none';
+ const n=new Map();A.filter(a=>a.dist===d&&a.block&&!a.block.startsWith('District')).forEach(a=>n.set(a.block,(n.get(a.block)||0)+1));I.filter(i=>i.district===d&&i.block).forEach(i=>n.set(i.block,(n.get(i.block)||0)+1));
+ const bl=[...n].sort((a,b)=>a[0].localeCompare(b[0]));$('r_block').innerHTML='<option value="">All blocks in district</option>'+bl.map(([b,c])=>`<option value="${esc(b)}">${esc(b)} (${c})</option>`).join('')}
+function makeRep(){const t=$('r_type').value,d=$('r_dist').value,b=$('r_block').style.display!=='none'&&$('r_blockf').style.display!=='none'?$('r_block').value:'',f=$('r_from').value,to=$('r_to').value,F=FORUM[t];
+ const inGeo=x=>t==='STATE'?true:((x.district||x.dist)===d&&(!b||(x.block||'')===b)),inP=x=>(!f||x.date>=f)&&(!to||x.date<=to);
+ const X=A.filter(a=>inGeo(a)&&inP(a)),Mx=M.filter(m=>inGeo(m)&&inP(m)&&(!F||F.plat.test(m.platform||''))),its=I.filter(inGeo);
+ const tagged=F?its.filter(i=>i.status!=='Closed'&&(i.forums||[]).includes(F.tag)):[],otherOpen=its.filter(i=>i.status!=='Closed'&&!tagged.includes(i)),closedP=its.filter(i=>i.status==='Closed'&&i.closed_on&&(!f||i.closed_on>=f)&&(!to||i.closed_on<=to));
+ const place=t==='STATE'?'State (Jharkhand)':(b?b+' block, ':'')+d,title=t==='SUM'?'Progress summary':F.lab+' – meeting pack';
+ const tr=rows=>rows.length?rows.map(i=>`<tr><td>${esc(i.id.replace(/^LOG-(\d{8})-\d{6}-/,'LOG-$1-'))}</td><td>${fmt(i.raised)}</td><td>${esc(i.block||i.district||'')}</td><td>${esc(i.issue)}${i.action?'<br><i>→ '+esc(i.action)+'</i>':''}</td><td>${esc(i.role||'')}</td><td>${i.due?fmt(i.due):''}</td><td>${esc(i.status)}</td><td>${days(i)}</td></tr>`).join(''):'<tr><td colspan="8" style="color:#888">None</td></tr>';
+ const ih='<table><thead><tr><th>ID</th><th>Raised</th><th>Where</th><th>Issue → action</th><th>Responsible</th><th>Due</th><th>Status</th><th>Days</th></tr></thead><tbody>';
+ const cats=cnt(X,a=>a.cat).slice(0,8),lev=LEVELS.map(l=>[LLAB[l],X.filter(a=>a.level===l).length]).filter(x=>x[1]);
+ let h=`<div style="display:flex;justify-content:space-between;align-items:center"><span><img src="${$('gate').querySelector('img').src}" style="height:38px">${window.SASHAKT_LOGO?`<img src="${window.SASHAKT_LOGO}" style="height:38px;margin-left:10px">`:''}</span><div style="text-align:right;font-size:11px;color:#777">Sashakt Field MIS<br>Generated ${fmtY(new Date().toISOString().slice(0,10))}</div></div>
+ <h1>${esc(title)}</h1><div style="color:#555">${esc(place)} · ${fmtY(f)} – ${fmtY(to)}</div>
+ <div class="rk"><div><b>${X.length}</b>Sashakt activities</div><div><b>${Mx.length}</b>meetings recorded</div><div><b>${tagged.length+otherOpen.length}</b>open follow-up items</div><div><b>${closedP.length}</b>items closed in period</div></div><!--AFH-->`;
+ if(t!=='SUM')h+=`<h3>1. Items carried to this meeting (tagged to ${esc(F.lab)})</h3>${ih}${tr(tagged.sort((a,b)=>(a.due||'').localeCompare(b.due||'')))}</tbody></table>`;
+ h+=`<h3>${t==='SUM'?'1':'2'}. Other open items in ${esc(place)}</h3>${ih}${tr(otherOpen.sort((a,b)=>days(b)-days(a)).slice(0,40))}</tbody></table>${otherOpen.length>40?`<div style="color:#777;font-size:11px">+ ${otherOpen.length-40} more on the dashboard</div>`:''}`;
+ h+=`<h3>${t==='SUM'?'2':'3'}. Closed in this period</h3>${ih}${tr(closedP.slice(0,30))}</tbody></table>`;
+ h+=`<h3>${t==='SUM'?'3':'4'}. ${t==='SUM'?'Meetings recorded':'Previous meetings of this forum'}</h3>`+(Mx.length?`<table><thead><tr><th>Date</th><th>Platform</th><th>Chair</th><th>People</th><th>Outcome</th><th>Items</th></tr></thead><tbody>${Mx.map(m=>`<tr><td>${fmt(m.date)}</td><td>${esc(m.platform)}</td><td>${esc(m.chair||'')}</td><td>${m.participants||''}</td><td>${esc(m.outcome||'')}</td><td>${m.items.length||''}</td></tr>`).join('')}</tbody></table>`:'<div style="color:#888">No meeting records in this period (records start from 1 Dec).</div>');
+ let AFH='';if(D.afhc&&t!=='STATE'){const {fac}=afPrep(),fx=fac.filter(x=>x.district===d&&(!b||x.block===b));if(fx.length){const gi=gapItems(fx,'latest').filter(x=>x.n).sort((a,c)=>c.sh-a.sh).slice(0,5);
+ AFH=`<h3>AFHC readiness (latest checklist)</h3><table><thead><tr><th>Facility</th><th>Block</th><th>Last visit</th><th>Readiness</th><th>Band</th><th>Since baseline</th></tr></thead><tbody>${fx.sort((a,c)=>a.latest.overall-c.latest.overall).map(x=>`<tr><td>${esc(x.facility)}</td><td>${esc(x.block)}</td><td>${fmt(x.latest.date)}</td><td>${P100(x.latest.overall)}</td><td style="color:${BAND[x.latest.band]};font-weight:700">${x.latest.band}</td><td>${x.chg==null?'–':(x.chg>=0?'+':'')+Math.round(x.chg*100)+' pts'}</td></tr>`).join('')}</tbody></table>
+ <div style="margin-top:4px">Most common gaps: ${gi.map(x=>`${esc(x.k)} (${Math.round(x.sh*100)}%)`).join(' · ')}</div>`}}
+ if(AFH){if(['FAC','DCAH'].includes(t))h=h.replace('<!--AFH-->',AFH);else h+=AFH}
+ h+=`<h3>${t==='SUM'?'4':'5'}. Sashakt support in this period</h3><table><thead><tr><th>Activity category</th><th>Entries</th></tr></thead><tbody>${cats.map(c=>`<tr><td>${esc(c.k)}</td><td>${c.v}</td></tr>`).join('')||'<tr><td colspan="2">None</td></tr>'}</tbody></table>
+ <div style="margin-top:6px">By level: ${lev.map(l=>`${l[0]} <b>${l[1]}</b>`).join(' · ')||'–'} · Letters / orders: <b>${d3.sum(X,a=>a.letter)}</b> · Trainings: <b>${X.filter(a=>/Capacity building|Workforce/.test(a.cat)).length}</b></div>
+ <div style="margin-top:14px;font-size:10.5px;color:#888;border-top:1px solid #ddd;padding-top:6px">Source: Sashakt Daily Activity Log and follow-up items (KoboToolbox). Internal working document – contains no personal data of beneficiaries.</div>`;
+ window._rep={t,title,place,d,b,f,to,tagged,otherOpen,closedP,Mx,X};
+ $('repPaper').innerHTML=h;$('repPaper').dataset.name=(title+' '+place+' '+to).replace(/[^A-Za-z0-9]+/g,'_')}
+async function downloadPDF(){makeRep();const el=$('repPaper'),btn=$('r_pdf');btn.textContent='Preparing…';
+ try{const c=await html2canvas(el,{scale:2,backgroundColor:'#fff',useCORS:true});const {jsPDF}=window.jspdf,pdf=new jsPDF('p','mm','a4'),pw=210,ph=297,iw=pw,ih=c.height*iw/c.width;
+  let y=0;const pageH=c.width*ph/pw;while(y<c.height){const sl=document.createElement('canvas');sl.width=c.width;sl.height=Math.min(pageH,c.height-y);sl.getContext('2d').drawImage(c,0,y,c.width,sl.height,0,0,c.width,sl.height);
+   if(y>0)pdf.addPage();pdf.addImage(sl.toDataURL('image/jpeg',.92),'JPEG',0,0,pw,sl.height*pw/c.width);y+=pageH}
+  pdf.save((el.dataset.name||'Sashakt_report')+'.pdf')}catch(e){window.print()}btn.textContent='⬇ Download PDF'}
+if(window.SASHAKT_LOGO)$('gslogo').innerHTML=`<img src="${window.SASHAKT_LOGO}" alt="Sashakt" style="height:46px;margin-left:12px">`;
+$('go').onclick=()=>open($('pw').value);$('pw').onkeydown=e=>{if(e.key==='Enter')open($('pw').value)};const sv=ss.get('sk3');if(sv)open(sv);
+</script>
+</body>
+</html>
