@@ -212,7 +212,8 @@ tr.od td{background:#FFF7F1}
 <!-- MAP -->
 <section class="tab" id="t_mp">
   <div class="filters"><div class="f"><label>From</label><input type="date" id="p_from"></div><div class="f"><label>To</label><input type="date" id="p_to"></div>
-    <div class="f"><label>Show</label><select id="p_metric"><option value="share">Share of district effort, weighted by entries</option><option value="rate">Entries per officer per working day</option><option value="raw">Number of entries</option></select></div></div>
+    <div class="f"><label>Show</label><select id="p_metric"><option value="raw">Entries a month (fixed steps, all districts)</option><option value="share">Share of each district's own effort</option><option value="rate">Entries per officer per working day</option></select></div>
+    <div class="f"><label>Donut shows</label><select id="p_donut"><option value="type">Type of work</option><option value="who">Who did it (each officer / same block)</option></select></div></div>
   <div class="kpis" id="k_mp"></div>
   <div class="card w12" style="margin-bottom:12px"><h2>Where each district's effort goes</h2><div class="cap">One equal panel per district, so a one-officer district gets the same space as a two-officer one · hover for numbers</div><div id="c_map"></div><div class="note" id="mapsrc"></div></div>
   <div class="card w12"><h2>Blocks with no entries</h2><div class="cap">In the selected period</div><div id="gaps" style="max-height:220px;overflow:auto"></div></div>
@@ -271,7 +272,7 @@ function init(){const L=D.L;if(window.SASHAKT_LOGO){$('slogo').innerHTML=`<img s
  const op=I.filter(i=>i.status!=='Closed').length;
  $('meta').innerHTML=`<span id="dlbadge" style="background:#FDF1E8;padding:1px 8px;border-radius:10px">Downloads locked</span><span>Coverage <b>${fmtY(D.meta.from)} – ${fmtY(D.meta.to)}</b></span><span>Activities <b>${A.length}</b></span><span>Open follow-ups <b>${op}</b></span><span>Meetings recorded <b>${M.length}</b></span><span>Integrated form from <b>1 Dec</b></span>`;
  document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.id==='t_'+b.dataset.t));render()});
- ['g_dist','g_from','g_to','g_scope','g_off','m_dist','m_from','m_to','i_st','i_dist','i_forum','i_owner','p_from','p_to','p_metric'].forEach(id=>$(id).onchange=render);$('i_q').oninput=render;
+ ['g_dist','g_from','g_to','g_scope','g_off','m_dist','m_from','m_to','i_st','i_dist','i_forum','i_owner','p_from','p_to','p_metric','p_donut'].forEach(id=>$(id).onchange=render);$('i_q').oninput=render;
  $('g_reset').onclick=()=>{['g_dist','g_from','g_to','g_scope','g_off'].forEach(id=>$(id).value='');render()};
  $('t_items').querySelector('tbody').onclick=e=>{const b=e.target.closest('button[data-id]');if(b)openForm(b.dataset.id)};$('pclose').onclick=()=>{$('panel').style.display='none';$('pframe').src='about:blank'};
  sortable('t_off');sortable('t_items');initRep();render();addEventListener('resize',()=>{clearTimeout(window._r);window._r=setTimeout(render,180)})}

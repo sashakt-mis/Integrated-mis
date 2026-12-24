@@ -5,20 +5,34 @@ const LVC={'Block':'#287F53','Facility':'#DD6E2C','AAM / HWC (sub-centre)':'#E0A
 const workdays=(f,t)=>{let n=0,d=new Date(f);const e=new Date(t);while(d<=e){if(d.getDay()!==0)n++;d.setDate(d.getDate()+1)}return Math.max(1,n)};
 const STATE_STAFF=['Nausad Akhtar','Pranaw Kumar','Parikshit Munda'];
 function homeDistricts(){const m={};d3.rollups(A.filter(a=>!/State|Not given/.test(a.dist)&&!STATE_STAFF.includes(a.off)),v=>d3.rollups(v,x=>x.length,a=>a.dist).sort((a,b)=>b[1]-a[1])[0][0],a=>a.off).forEach(([o,d])=>m[o]=d);return m}
-function mp(){const f=$('p_from').value||D.meta.from,t=$('p_to').value||D.meta.to,metric=$('p_metric').value,X=A.filter(a=>a.date>=f&&a.date<=t);
+function mp(){const t0=$('p_to').value||D.meta.to,d90=new Date(t0+'T00:00:00Z');d90.setUTCDate(d90.getUTCDate()-90);const f=$('p_from').value||[D.meta.from,d90.toISOString().slice(0,10)].sort()[1],t=$('p_to').value||D.meta.to,metric=$('p_metric').value,donut=($('p_donut')||{}).value||'type',X=A.filter(a=>a.date>=f&&a.date<=t);
  const home=homeDistricts(),offN=dn=>Object.values(home).filter(x=>x===dn).length||1,wd=workdays(f,t);
  const norm=x=>String(x||'').toLowerCase().replace(/[^a-z]/g,''),al={verno:'bharno',gumla:'gumlasadar',dumri:'dumari',pakaur:'pakursadar',litipara:'littipara',pakuria:'pakuriya',chakradharpur:'ckp',chaibasa:'sadarchaibasa',jhinkpani:'jhunkpani',goilkera:'goelkera',majhgaon:'manjhgaon',noamundi:'nouamundi',bandgaon:'bandhgaon',erkitamarii:'arki',karra:'karrah',baharagora:'baharagoda'};
  const scoped=D.scope&&D.scope!=='all',PN=scoped?[[D.scope,1,1],['__legend',1,2]]:PANELS;
  const DIST=PN.map(p=>p[0]).filter(x=>!x.startsWith('__')&&x!=='Ranchi');
  const stat={};DIST.forEach(dn=>{const v=X.filter(a=>a.dist===dn),blk=new Map(),hq={n:0};
-  v.forEach(a=>{if(!a.block||/^District/i.test(a.block)||a.level==='District'||a.level==='State'){hq.n++;return}const k=norm(a.block);if(!blk.has(k))blk.set(k,{name:a.block,n:0,lv:{}});const b=blk.get(k);b.n++;b.lv[a.level]=(b.lv[a.level]||0)+1});
+  v.forEach(a=>{if(!a.block||/^District/i.test(a.block)||a.level==='District'||a.level==='State'){hq.n++;return}const k=norm(a.block);if(!blk.has(k))blk.set(k,{name:a.block,n:0,lv:{},rows:[]});const b=blk.get(k);b.n++;b.lv[a.level]=(b.lv[a.level]||0)+1;b.rows.push(a)});
   stat[dn]={n:v.length,blk,hq,off:offN(dn),field:v.filter(a=>/Facility|AAM|Community/.test(a.level)).length}});
- const val=(n,dn)=>metric==='share'?n/Math.max(1,stat[dn].n):metric==='rate'?n/(stat[dn].off*wd):n;
- // colour weight: in "share" view a block's share is scaled down when it rests on few entries, so 10% from 18 entries shows darker than 10% from 5
- const allN=DIST.flatMap(dn=>[...stat[dn].blk.values()].map(b=>b.n)).sort(d3.ascending),NREF=Math.max(5,Math.round(d3.quantile(allN,.75)||5)),conf=n=>Math.min(1,Math.sqrt(n/NREF));
- const cval=(n,dn)=>metric==='share'?val(n,dn)*conf(n):val(n,dn),NMAX=Math.max(1,d3.max(allN)||1);
- const allv=DIST.flatMap(dn=>[...stat[dn].blk.values()].map(b=>cval(b.n,dn))),vmax=Math.max(1e-9,d3.max(allv)||1);
- const shade=d3.scaleSequential([0,vmax],d3.interpolateRgb('#FFFFFF','#2E8B57')).clamp(true),fmtv=v=>metric==='share'?Math.round(v*100)+'%':metric==='rate'?v.toFixed(2):Math.round(v);
+ // who did the work: each district officer alone, both together (same block, same day), or someone else (state team / visitors)
+ const DOFF={};DIST.forEach(dn=>DOFF[dn]=Object.keys(home).filter(o=>home[o]===dn).sort());
+ const OC=['#2F6FD0','#E07B39'],JC='#7B52C7',XC='#B9B2A8';
+ DIST.forEach(dn=>{const v=X.filter(a=>a.dist===dn),cnt=d3.rollup(v,x=>x.length,a=>a.off);DOFF[dn].sort((p,q)=>(cnt.get(q)||0)-(cnt.get(p)||0));const offs=DOFF[dn];
+  const place=a=>(!a.block||/^District/i.test(a.block)||a.level==='District'||a.level==='State')?'HQ':norm(a.block);
+  const S=stat[dn];S.who={joint:0,other:0};offs.forEach(o=>S.who[o]=0);S.jointDays=new Set();
+  S.blk.forEach(b=>{b.who={joint:0,other:0};offs.forEach(o=>b.who[o]=0)});
+  d3.group(v,a=>a.date+'|'+place(a)).forEach((rs,key)=>{const present=new Set(rs.map(a=>a.off).filter(o=>offs.includes(o))),together=offs.length>1&&present.size>1&&!key.endsWith('|HQ');/* HQ days stay with each officer: both at HQ is usually separate work */if(together)S.jointDays.add(key);
+   rs.forEach(a=>{const k=!offs.includes(a.off)?'other':together?'joint':a.off;S.who[k]++;const p=place(a);if(p!=='HQ'&&S.blk.get(p))S.blk.get(p).who[k]++})})});
+ const whoKeys=dn=>[...DOFF[dn],'joint','other'],whoCol=(dn,k)=>k==='joint'?JC:k==='other'?XC:OC[DOFF[dn].indexOf(k)]||OC[0],whoLab=k=>k==='joint'?'Same block, same day':k==='other'?'Others (state team, visits)':k;
+ const months=Math.max(1,(new Date(t)-new Date(f))/864e5+1)/30.4;
+ const val=(n,dn)=>metric==='share'?n/Math.max(1,stat[dn].n):metric==='rate'?n/(stat[dn].off*wd):n/months;
+ // one colour scale for every district: in "Number of entries", 20 entries in a block in one district is always darker than 10 in another
+ const allN=DIST.flatMap(dn=>[...stat[dn].blk.values()].map(b=>b.n)).sort(d3.ascending),NMAX=Math.max(1,d3.max(allN)||1),cval=val;
+ const allv=DIST.flatMap(dn=>[...stat[dn].blk.values()].map(b=>val(b.n,dn))),vmax=Math.max(1e-9,d3.max(allv)||1);
+ // "Number of entries" uses fixed steps of entries per month, so colours mean the same thing for any period, this year or in 2029
+ const STEPS=[1,2,4,8],SC=['#F3F8F4','#C9E4D2','#8FC7A3','#4E9E6E','#1F6E43'];
+ const shade=metric==='raw'?(v=>v<=0?'#fff':SC[d3.bisectRight(STEPS,v)]):d3.scaleSequentialSqrt([0,vmax],d3.interpolateRgb('#FFFFFF','#1F6E43')).clamp(true);
+ const fmtv=v=>metric==='share'?Math.round(v*100)+'%':metric==='rate'?v.toFixed(2):(v<10?v.toFixed(1):Math.round(v));
+ const ticks=metric==='raw'?null:[0,vmax/4,vmax/2,vmax];
  const stateN=X.filter(a=>(a.level==='State'||/State/.test(a.dist))&&!a.internal),odis=stateN.filter(a=>a.odisha),jh=stateN.length-odis.length;
  // KPIs: level playing field
  kpis('k_mp',[{l:'Period',v:`${wd} days`,s:`${fmt(f)} – ${fmt(t)} (Mon–Sat)`},{l:'Field share (facility / AAM / community)',v:pct(d3.sum(DIST,dn=>stat[dn].field),d3.sum(DIST,dn=>stat[dn].n)),s:'of district entries'},
@@ -28,9 +42,10 @@ function mp(){const f=$('p_from').value||D.meta.from,t=$('p_to').value||D.meta.t
  PN.forEach(([name,r,c])=>{const pw=scoped&&cols>1&&!name.startsWith('__')?PW*1.33:PW,ph=pw*.78;if(cols===1&&name==='__locator')return;const box=document.createElement('div');box.style.cssText=`border:1px solid var(--line);border-radius:8px;background:${name==='Ranchi'?'#F6F2FA':'#fff'};padding:6px 8px;min-height:${ph*0.6}px`;
   if(cols>1){box.style.gridRow=r;box.style.gridColumn=c}el.appendChild(box);
   if(name==='__legend'){box.innerHTML=`<div style="font:600 13px Poppins;color:var(--navy);margin-bottom:4px">How to read</div><div style="font-size:12px;line-height:1.7">
-   <div><span style="display:inline-block;width:46px;height:10px;background:linear-gradient(90deg,#fff,#2E8B57);border:1px solid #ccc;vertical-align:middle"></span> block shading = ${metric==='share'?`share of that district's own entries, weighted by number: a block needs ${NREF}+ entries for full colour, so 10% from 18 entries is darker than 10% from 5`:metric==='rate'?'entries per officer per working day':'number of entries'}</div>
-   <div>Donut size = number of entries, on one scale for all districts.${metric==='share'?' Labels: share · entries.':''}</div>
-   <div>Mini donut = what kind of work in the block: ${LV.map(([k,l])=>`<span style="color:${LVC[k]}">●</span> ${l}`).join(' ')}</div>
+   <div>Block shading = ${metric==='share'?"share of that district's own entries (each district on its own 100%)":metric==='rate'?'entries per officer per working day':'entries a month in the block, on <b>fixed steps for all districts and any period</b>'}:</div>
+   <div style="display:flex;gap:3px;align-items:center;flex-wrap:wrap;margin:2px 0 4px">${metric==='raw'?['under 1','1–2','2–4','4–8','8+'].map((l,i)=>`<span style="display:inline-flex;align-items:center;gap:3px"><span style="width:16px;height:11px;background:${SC[i]};border:1px solid #ccc"></span>${l}</span>`).join('')+' <span style="color:var(--mut)">entries a month</span>':ticks.map(v=>`<span style="display:inline-flex;align-items:center;gap:3px"><span style="width:16px;height:11px;background:${shade(v)};border:1px solid #ccc"></span>${fmtv(v)}</span>`).join('')}</div>
+   <div>Donut size = number of entries, on one scale for all districts. Labels: ${metric==='raw'?'entries in period · share of district':'value · entries'}. Period shown: ${fmt(f)} – ${fmt(t)}${$('p_from').value?'':' (last 3 months by default; change From to see more)'}.</div>
+   ${donut==='who'?`<div>Mini donut = who did the work in the block: <span style="color:${OC[0]}">●</span> first officer <span style="color:${OC[1]}">●</span> second officer <span style="color:${JC}">●</span> same block, same day (both officers logged entries in the same block on the same date; district HQ work is not counted here, as both being at HQ usually means separate tasks) <span style="color:${XC}">●</span> others. Names and totals under each district's title count all the district's entries, district HQ included.</div>`:`<div>Mini donut = what kind of work in the block: ${LV.map(([k,l])=>`<span style="color:${LVC[k]}">●</span> ${l}`).join(' ')}</div>`}
    <div><span style="display:inline-block;width:12px;height:12px;border:2.5px solid #26364D;border-radius:50%;vertical-align:middle"></span> district HQ (district-level work)</div>
    <div style="color:var(--mut)">Each district is drawn at its own scale in an equal panel, placed roughly where it lies. Locations are representative, not exact.</div></div>`;return}
   if(name==='__table'){const rows=DIST.map(dn=>({dn,...stat[dn],rate:stat[dn].n/(stat[dn].off*wd),fs:stat[dn].n?stat[dn].field/stat[dn].n:0,tot:D.blocks_all.filter(k=>k.startsWith(dn+'|')).length}));
@@ -52,26 +67,31 @@ function mp(){const f=$('p_from').value||D.meta.from,t=$('p_to').value||D.meta.t
   // district panel
   const S=stat[name],df=G.features.filter(x=>x.properties.kind==='district'&&x.properties.name===name),bf=G.features.filter(x=>x.properties.kind==='block'&&x.properties.district===name);
   const pr=d3.geoMercator().fitExtent([[8,8],[w-8,h-8]],{type:'FeatureCollection',features:df}),pa=d3.geoPath(pr);
-  box.innerHTML=`<div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap"><b style="font:600 14px Poppins;color:var(--navy)">${esc(name)}</b><span style="font-size:12px;color:var(--mut)">${S.n} entries · ${S.off} officer${S.off>1?'s':''} · <b style="color:var(--txt)">${(S.n/(S.off*wd)).toFixed(2)}</b>/officer-day</span></div>`;
+  box.innerHTML=`<div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap"><b style="font:600 14px Poppins;color:var(--navy)">${esc(name)}</b><span style="font-size:12px;color:var(--mut)">${S.n} entries · ${S.off} officer${S.off>1?'s':''} · <b style="color:var(--txt)">${(S.n/(S.off*wd)).toFixed(2)}</b>/officer-day</span></div>`+(donut==='who'?`<div style="font-size:11.5px;color:var(--mut);margin-top:2px;display:flex;flex-wrap:wrap;gap:4px 10px">${whoKeys(name).filter(k=>S.who[k]||DOFF[name].includes(k)).map(k=>`<span><span style="color:${whoCol(name,k)}">●</span> ${esc(whoLab(k))} <b style="color:var(--txt)">${S.who[k]}</b>${k==='joint'?` (${S.jointDays.size} day${S.jointDays.size===1?'':'s'} at the same block)`:''}</span>`).join('')}</div>`:'');
   const s=d3.select(box).append('svg').attr('width',w).attr('height',h);s.selectAll('path.d').data(df).join('path').attr('d',pa).attr('fill','#FAF7F3').attr('stroke','#5E6670').attr('stroke-width',1.4);
   const bget=nm=>S.blk.get(al[norm(nm)]||norm(nm))||S.blk.get(norm(nm))||[...S.blk.values()].find(b=>norm(b.name)===(al[norm(nm)]||norm(nm)));
   const pts=[];
   if(bf.length){s.selectAll('path.b').data(bf).join('path').attr('d',pa).attr('fill',x=>{const b=bget(x.properties.name);return b?shade(cval(b.n,name)):'#fff'}).attr('stroke','#D6D0C7').attr('stroke-width',.7)
-    .on('mousemove',(e,x)=>{const b=bget(x.properties.name);sT(e,`<b>${esc(x.properties.name)}</b><br>${b?`${b.n} entries · ${Math.round(100*b.n/Math.max(1,S.n))}% of ${esc(name)}'s work${metric==='share'&&b.n<NREF?`<br><span style="color:#9A948E">shaded lighter: fewer than ${NREF} entries</span>`:''}`:'no entries in period'}`)}).on('mouseleave',hT);
+    .on('mousemove',(e,x)=>{const b=bget(x.properties.name);sT(e,`<b>${esc(x.properties.name)}</b><br>${b?`${b.n} entries · ${Math.round(100*b.n/Math.max(1,S.n))}% of ${esc(name)}'s work`:'no entries in period'}`)}).on('mouseleave',hT);
    bf.forEach(x=>{const b=bget(x.properties.name);if(b)pts.push({b,xy:pa.centroid(x),nm:x.properties.name})})}
-  else{Object.entries(D.loc.blocks).filter(([k])=>k.startsWith(name+'|')).forEach(([k,xy])=>{const nm=k.split('|')[1],b=bget(nm),[x,y]=pr(xy);
-    s.append('circle').attr('cx',x).attr('cy',y).attr('r',b?7:3).attr('fill',b?shade(cval(b.n,name)):'#fff').attr('stroke','#BDB6AC').on('mousemove',e=>sT(e,`<b>${esc(nm)}</b><br>${b?b.n+' entries':'no entries in period'}`)).on('mouseleave',hT);
-    if(b)pts.push({b,xy:[x,y],nm})})}
+  else{const L=Object.entries(D.loc.blocks).filter(([k])=>k.startsWith(name+'|')).map(([k,xy])=>{const nm=k.split('|')[1];return {nm,b:bget(nm),xy:pr(xy)}});
+    // no public CD-block outlines for this district: draw approximate block areas around each block's location, cut to the district outline
+    const cid='clip'+name.replace(/\W/g,'');s.append('clipPath').attr('id',cid).selectAll('path').data(df).join('path').attr('d',pa);
+    const vor=d3.Delaunay.from(L.map(p=>p.xy)).voronoi([0,0,w,h]);
+    s.append('g').attr('clip-path',`url(#${cid})`).selectAll('path').data(L).join('path').attr('d',(p,i)=>vor.renderCell(i)).attr('fill',p=>p.b?shade(cval(p.b.n,name)):'#fff').attr('stroke','#D6D0C7').attr('stroke-width',.7)
+      .on('mousemove',(e,p)=>sT(e,`<b>${esc(p.nm)}</b> (approximate area)<br>${p.b?`${p.b.n} entries · ${Math.round(100*p.b.n/Math.max(1,S.n))}% of ${esc(name)}'s work`:'no entries in period'}`)).on('mouseleave',hT);
+    s.append('g').selectAll('path').data(df).join('path').attr('d',pa).attr('fill','none').attr('stroke','#5E6670').attr('stroke-width',1.4);
+    L.forEach(p=>{if(p.b)pts.push({b:p.b,xy:p.xy,nm:p.nm});else s.append('circle').attr('cx',p.xy[0]).attr('cy',p.xy[1]).attr('r',2).attr('fill','#BDB6AC')})}
   const rS=d3.scaleSqrt([0,NMAX],[3,Math.min(13,w/22)]);  // same size scale in every district, so a dot's size means the same number everywhere
-  pts.forEach(p=>{const data=LV.map(([k])=>({k,v:p.b.lv[k]||0})).filter(x=>x.v),r=rS(p.b.n),g=s.append('g').attr('transform',`translate(${p.xy})`);
-   g.selectAll('path').data(d3.pie().value(x=>x.v).sort(null)(data)).join('path').attr('d',d3.arc().innerRadius(r*.45).outerRadius(r)).attr('fill',x=>LVC[x.data.k]).attr('stroke','#fff').attr('stroke-width',.8);
-   g.append('circle').attr('r',r+1).attr('fill','transparent').on('mousemove',e=>sT(e,`<b>${esc(p.nm)}</b> · ${p.b.n} entries (${Math.round(100*p.b.n/Math.max(1,S.n))}% of district)<br>${data.map(x=>`${LV.find(l=>l[0]===x.k)[1]}: ${x.v}`).join(' · ')}`)).on('mouseleave',hT)});
-  pts.sort((a,b)=>b.b.n-a.b.n).slice(0,3).forEach(p=>s.append('text').attr('x',p.xy[0]).attr('y',p.xy[1]-rS(p.b.n)-3).attr('text-anchor','middle').style('font-size','10.5px').style('font-weight','700').style('paint-order','stroke').style('stroke','#fff').style('stroke-width','3px').text(metric==='share'?`${p.nm} ${fmtv(val(p.b.n,name))} · ${p.b.n}`:`${p.nm} ${fmtv(val(p.b.n,name))}`));
+  pts.forEach(p=>{const data=(donut==='who'?whoKeys(name).map(k=>({k,v:p.b.who[k]||0,c:whoCol(name,k),l:whoLab(k)})):LV.map(([k,l])=>({k,v:p.b.lv[k]||0,c:LVC[k],l}))).filter(x=>x.v),r=rS(p.b.n),g=s.append('g').attr('transform',`translate(${p.xy})`);
+   g.selectAll('path').data(d3.pie().value(x=>x.v).sort(null)(data)).join('path').attr('d',d3.arc().innerRadius(r*.45).outerRadius(r)).attr('fill',x=>x.data.c).attr('stroke','#fff').attr('stroke-width',.8);
+   g.append('circle').attr('r',r+1).attr('fill','transparent').on('mousemove',e=>sT(e,`<b>${esc(p.nm)}</b> · ${p.b.n} entries (${Math.round(100*p.b.n/Math.max(1,S.n))}% of district)<br>${data.map(x=>`${esc(x.l)}: ${x.v}`).join(' · ')}`)).on('mouseleave',hT)});
+  pts.sort((a,b)=>b.b.n-a.b.n).slice(0,3).forEach(p=>s.append('text').attr('x',p.xy[0]).attr('y',p.xy[1]-rS(p.b.n)-3).attr('text-anchor','middle').style('font-size','10.5px').style('font-weight','700').style('paint-order','stroke').style('stroke','#fff').style('stroke-width','3px').text(metric==='raw'?`${p.nm} ${p.b.n} · ${Math.round(100*p.b.n/Math.max(1,S.n))}%`:`${p.nm} ${fmtv(val(p.b.n,name))} · ${p.b.n}`));
   const hq=D.loc.districts[name];if(hq){const [x,y]=pr(hq),r=Math.max(5,Math.sqrt(S.hq.n/Math.max(1,S.n))*Math.min(w,h)/7);
    s.append('circle').attr('cx',x).attr('cy',y).attr('r',r).attr('fill','none').attr('stroke','#26364D').attr('stroke-width',2.5).on('mousemove',e=>sT(e,`<b>${esc(name)} district HQ</b><br>${S.hq.n} district-level entries (${Math.round(100*S.hq.n/Math.max(1,S.n))}%)`)).on('mouseleave',hT);
    s.append('text').attr('x',x+r+3).attr('y',y+4).style('font-size','10.5px').style('fill','#26364D').style('font-weight','700').style('paint-order','stroke').style('stroke','#fff').style('stroke-width','3px').text(`HQ ${Math.round(100*S.hq.n/Math.max(1,S.n))}%`)}
   if(name==='Mayurbhanj'&&odis.length)s.append('text').attr('x',w-6).attr('y',h-8).attr('text-anchor','end').style('font-size','11px').style('fill','#5B3E87').style('font-weight','700').text(`→ Bhubaneswar (Odisha state): ${odis.length} entries`);
-  if(!bf.length)s.append('text').attr('x',6).attr('y',12).style('font-size','10px').style('fill','#9A948E').text('no public block outlines: blocks shown as points');
+  if(!bf.length)s.append('text').attr('x',6).attr('y',12).style('font-size','10px').style('fill','#9A948E').text('approximate block areas, drawn around each block location (no official outlines)');
  });
  $('mapsrc').textContent='Map data: '+window.DASH.loc_note;
  const touched=new Set(X.filter(a=>a.block).map(a=>a.dist+'|'+norm(a.block))),gaps=D.blocks_all.filter(k=>{const [dn,b]=k.split('|');return !touched.has(dn+'|'+(al[norm(b)]||norm(b)))&&!touched.has(dn+'|'+norm(b))});
