@@ -212,7 +212,7 @@ tr.od td{background:#FFF7F1}
 <!-- MAP -->
 <section class="tab" id="t_mp">
   <div class="filters"><div class="f"><label>From</label><input type="date" id="p_from"></div><div class="f"><label>To</label><input type="date" id="p_to"></div>
-    <div class="f"><label>Show</label><select id="p_metric"><option value="raw">Entries a month (fixed steps, all districts)</option><option value="share">Share of each district's own effort</option><option value="rate">Entries per officer per working day</option></select></div>
+    <input type="hidden" id="p_metric" value="raw">
     <div class="f"><label>Donut shows</label><select id="p_donut"><option value="type">Type of work</option><option value="who">Who did it (each officer / same block)</option></select></div></div>
   <div class="kpis" id="k_mp"></div>
   <div class="card w12" style="margin-bottom:12px"><h2>Where each district's effort goes</h2><div class="cap">One equal panel per district, so a one-officer district gets the same space as a two-officer one · hover for numbers</div><div id="c_map"></div><div class="note" id="mapsrc"></div></div>
